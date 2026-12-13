@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import { AppColors, useColors } from '../theme/theme';
+import { Animated, View } from 'react-native';
+import { useColors } from '../theme/theme';
 
 // ── Animated shimmer block ──────────────────────────────────────────────────────
 export const SkeletonBlock: React.FC<{ style?: any; color?: string }> = ({ style, color }) => {
@@ -91,7 +91,6 @@ const SessionRowSkeleton: React.FC = () => {
 };
 
 export const SessionsSkeleton: React.FC = () => {
-  const C = useColors();
   return (
     <View>
       {[0, 1, 2].map(i => <SessionRowSkeleton key={i} />)}

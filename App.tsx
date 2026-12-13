@@ -881,8 +881,6 @@ function AppInner() {
               setDrawerVisible(false);
               navigateTo('enquiry');
             }}
-            isLoggedIn={isLoggedIn}
-            userPhone={userPhone}
           />
         </KeyboardAvoidingView>
 

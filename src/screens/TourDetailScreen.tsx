@@ -731,7 +731,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                       <Text style={styles.ruleText}>{regulation}</Text>
                     </View>
                   ))
-                ) : !!rule.regulations ? (
+                ) : rule.regulations ? (
                   <Text style={styles.ruleText}>{rule.regulations}</Text>
                 ) : null}
               </View>

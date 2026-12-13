@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View} from 'react-native';
+import {Pressable, RefreshControl, StyleSheet, Text, View} from 'react-native';
 import {ScrollView} from '../components/ScrollView';
 import {deleteSession, fetchSessions, logoutAllSessions} from '../api/tourApi';
 import {AppColors, useColors} from '../theme/theme';
@@ -10,7 +10,7 @@ import {SessionsSkeleton} from '../components/Skeleton';
 
 interface Props {onLogout: (all?: boolean) => void; onNavigate: (screen: NavScreen) => void;}
 
-export const SessionsScreen: React.FC<Props> = ({onLogout}) => {
+export const SessionsScreen: React.FC<Props> = ({onLogout: _onLogout}) => {
   const COLORS = useColors();
   const styles = makeStyles(COLORS);
   const {showDialog} = useAppDialog();

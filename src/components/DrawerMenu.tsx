@@ -21,8 +21,6 @@ interface DrawerMenuProps {
   onNavigate: (screen: NavScreen) => void;
   onFilterTours?: (type: 'ALL' | 'DOMESTIC' | 'INTERNATIONAL' | 'FEATURED') => void;
   onOpenCustomTour?: () => void;
-  userPhone?: string;
-  isLoggedIn?: boolean;
 }
 
 export const DrawerMenu: React.FC<DrawerMenuProps> = ({
@@ -31,8 +29,6 @@ export const DrawerMenu: React.FC<DrawerMenuProps> = ({
   onNavigate,
   onFilterTours,
   onOpenCustomTour,
-  userPhone,
-  isLoggedIn = false,
 }) => {
   const COLORS = useColors();
   const styles = makeStyles(COLORS);
