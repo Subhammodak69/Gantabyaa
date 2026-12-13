@@ -70,7 +70,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
       lastPinchDist.current = null;
       lastMidPoint.current = null;
     }
-  }, [visible, imageUri]);
+  }, [visible, imageUri, pan, scale]);
 
   const calcDist = (t1: any, t2: any) => {
     const dx = t1.pageX - t2.pageX;

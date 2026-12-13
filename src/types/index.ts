@@ -116,6 +116,7 @@ export interface TourPackageDetail {
   created_at: string;
   updated_at: string;
   banner_video?: string;
+  cover_image?: string;
   reviews: Review[];
   seasons: SeasonVariant[];
   is_wishlist?: boolean;

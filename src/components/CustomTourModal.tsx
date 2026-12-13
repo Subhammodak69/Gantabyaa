@@ -262,7 +262,7 @@ export const CustomTourModal: React.FC<CustomTourModalProps> = ({
                 setPackageId('');
                 setDestinationId('');
                 setDestination('');
-                setVehicleId('');
+                setPreferredVehicle('');
                 if (choice === 'PACKAGE' && packages.length > 0) {
                   const item = packages[0];
                   setPackageId(item.id || '');
@@ -283,7 +283,7 @@ export const CustomTourModal: React.FC<CustomTourModalProps> = ({
                     setPackageId(value);
                     setDestinationId(item?.destination_id || '');
                     setDestination(item?.destination || item?.destination_name || '');
-                    setVehicleId('');
+                    setPreferredVehicle('');
                   }}
                   styles={styles}
                 />
@@ -296,7 +296,7 @@ export const CustomTourModal: React.FC<CustomTourModalProps> = ({
                     setPackageId('');
                     setDestinationId(value);
                     setDestination(item?.destination || item?.destination_name || '');
-                    setVehicleId('');
+                    setPreferredVehicle('');
                   }}
                   styles={styles}
                 />
