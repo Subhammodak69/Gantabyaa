@@ -205,6 +205,7 @@ export type NavScreen =
   | 'wishlist'
   | 'referrals'
   | 'contact'
+  | 'about'
   | 'coochbehar_travel'
   | 'privacy_policy'
   | 'terms_conditions'

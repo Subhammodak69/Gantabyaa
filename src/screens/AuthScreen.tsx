@@ -412,6 +412,22 @@ export const AuthScreen: React.FC<Props> = ({ onLoginSuccess, onNavigate }) => {
         </View>
 
         <View style={styles.legalLinks}>
+          <Pressable
+            accessibilityRole="link"
+            hitSlop={8}
+            onPress={() => onNavigate('about')}
+          >
+            <Text style={styles.legalLinkText}>About Us</Text>
+          </Pressable>
+          <Text style={styles.legalSeparator}>•</Text>
+          <Pressable
+            accessibilityRole="link"
+            hitSlop={8}
+            onPress={() => onNavigate('coochbehar_travel')}
+          >
+            <Text style={styles.legalLinkText}>Associated Business</Text>
+          </Pressable>
+          <Text style={styles.legalSeparator}>•</Text>
           <Pressable hitSlop={8} onPress={() => onNavigate('privacy_policy')}>
             <Text style={styles.legalLinkText}>Privacy Policy</Text>
           </Pressable>

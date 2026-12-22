@@ -50,6 +50,7 @@ import { WalletScreen } from './src/screens/WalletScreen';
 import { PointsScreen } from './src/screens/PointsScreen';
 import { RankingScreen } from './src/screens/RankingScreen';
 import { ContactScreen } from './src/screens/ContactScreen';
+import { AboutUsScreen } from './src/screens/AboutUsScreen';
 import { CoochbeharTravelScreen } from './src/screens/CoochbeharTravelScreen';
 import { LegalScreen } from './src/screens/LegalScreen';
 import { toastConfig } from './src/components/AppToast';
@@ -91,6 +92,7 @@ function AppInner() {
       'auth',
       'splash',
       'contact',
+      'about',
       'coochbehar_travel',
       'privacy_policy',
       'terms_conditions',
@@ -794,6 +796,14 @@ function AppInner() {
 
       case 'contact':
         return <ContactScreen onBack={goBack} />;
+
+      case 'about':
+        return (
+          <AboutUsScreen
+            onBack={goBack}
+            onOpenAssociatedBusiness={() => navigateTo('coochbehar_travel')}
+          />
+        );
 
       case 'coochbehar_travel':
         return <CoochbeharTravelScreen onBack={goBack} onOpenContact={() => navigateTo('contact')} />;
