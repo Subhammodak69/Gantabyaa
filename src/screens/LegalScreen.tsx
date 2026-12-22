@@ -89,31 +89,107 @@ const CONTENT: Record<LegalScreenKind, {title: string; subtitle: string; section
   },
   terms: {
     title: 'Terms & Conditions',
-    subtitle: 'Service, booking and payment terms',
+    subtitle: 'Last updated: December 22, 2026',
     sections: [
       {
-        title: 'Acceptance',
-        text: 'By using this app or booking a tour, package or service through Gantabyaa or Coochbehar Travel, you agree to these terms and the applicable Privacy Policy.',
+        title: '1. Introduction and Applicability',
+        text: 'Welcome to Gantabyaa. These Terms of Service govern use of the Gantabyaa website, mobile application and associated travel services. Gantabyaa is a registered sole proprietorship under Dibya Adhikary Chakraborty, GSTIN 19BXKPA2958M1ZY. Gantabyaa is associated with Cooch Behar Travel, separately registered under Lipika Chakraborty, GSTIN 19AGEPC8638A2ZL. Both businesses maintain independent legal identities, financial records and taxation registrations. The responsible business is identified in the relevant quotation, booking confirmation and invoice.',
       },
       {
-        title: 'Separate Business Identities',
-        text: 'Gantabyaa and Coochbehar Travel maintain separate legal and taxation identities. The business named on your booking confirmation, invoice or payment record is responsible for that service and transaction.',
+        title: '2. Scope of Services',
+        text: 'Services may include domestic group tours, international group departures, premium and luxury holidays, customised individual/family holidays, corporate and incentive travel, educational/institutional tours, accommodation, transportation, sightseeing, flight and railway ticketing assistance, visa/documentation assistance and associated travel services. Availability and inclusions are determined by the applicable tour programme or official quotation.',
       },
       {
-        title: 'Bookings and Payments',
-        text: 'A booking is confirmed only after the required booking details and payment have been received. Pricing, availability and inclusions are subject to the confirmation issued by the responsible business.',
+        title: '3. Website and Mobile Application',
+        text: 'The Gantabyaa platform enables users to explore destinations, browse packages, review departures and submit enquiries. Enquiries, account creation or quotation requests do not constitute confirmed bookings or guarantee availability. All bookings remain subject to availability, pricing, payment requirements and written confirmation.',
       },
       {
-        title: 'Cancellations and Changes',
-        text: 'Cancellation, refund, amendment and supplier-charge terms are governed by the confirmation issued by the responsible business and the applicable Cancellation & Refund Policy.',
+        title: '4. Quotations and Package Pricing',
+        text: 'Quotations are based on prevailing availability and rates. Prices may vary by airline/railway fares, accommodation, dates, seasonal demand, transport, exchange rates, suppliers, taxes, visa requirements and customer changes. A quotation does not guarantee reservations unless stated otherwise. Validity, payment and pricing conditions are communicated in the quotation.',
       },
       {
-        title: 'Travel Responsibilities',
-        text: 'Travellers are responsible for valid passports, visas, permits, health documents and travel eligibility. Itineraries may change because of weather, safety, transport or circumstances beyond reasonable control.',
+        title: '5. Booking Confirmation',
+        text: 'A booking is confirmed after acceptance of quotation and conditions, submission of traveller information, receipt of required payment and written confirmation from the responsible business. Confirmation documents may be sent by email, WhatsApp, app or authorised written channels. Customers should verify names, dates, accommodation and inclusions.',
       },
       {
-        title: 'Contact',
-        text: 'Use the Contact Us screen for support. For Coochbehar Travel services, contact coochbehartravels2014@gmail.com or +91 9932204885.',
+        title: '6. Payment Terms',
+        text: 'Payment schedules appear in the tour programme, quotation or confirmation. Payments may include enrollment/booking payment, advance reservation payment, instalments, international land package payments, final balance, taxes and statutory charges. Payments must be completed by communicated deadlines. Failure may result in cancellation or release of reserved services. Pay only through authorised methods and official bank details.',
+      },
+      {
+        title: '7. International Tour Payments and Foreign Exchange',
+        text: 'International packages may be priced in INR, USD or other currencies. INR and foreign currency components may have separate payment amounts and deadlines. Foreign exchange is handled under applicable regulations and disclosed exchange-rate mechanisms. Exchange adjustments, remittance charges and related costs will be communicated.',
+      },
+      {
+        title: '8. Taxes and Statutory Charges',
+        text: 'GST, TCS, government levies and statutory charges may apply. Applicable taxes shall be disclosed in quotations, booking documents or invoices. Review booking documents to determine included and separately payable charges.',
+      },
+      {
+        title: '9. Package Inclusions and Exclusions',
+        text: 'Each package is governed by its itinerary, quotation and stated inclusions/exclusions. Included services may cover accommodation, meals, transportation, sightseeing and travel assistance. Personal expenses, optional sightseeing, porter charges, extra meals, entry fees, activities, insurance, visa charges and other exclusions are payable separately.',
+      },
+      {
+        title: '10. Group Tour Conditions',
+        text: 'Fixed departure tours operate according to the confirmed itinerary and group arrangements. Participants must follow schedules, reporting times, meals and authorised representative instructions. Certain departures may require a minimum participant count. If a departure cannot operate, alternatives, rescheduling or refund options will be communicated. Owner-accompanied departures apply where expressly stated.',
+      },
+      {
+        title: '11. Customised and Premium Holidays',
+        text: 'Customised holidays are prepared around individual requirements. Accommodation, transport, sightseeing, meals and other services follow the confirmed itinerary and quotation. Post-confirmation changes may revise pricing or incur supplier charges and remain subject to availability and approval.',
+      },
+      {
+        title: '12. Accommodation and Room Allocation',
+        text: 'Accommodation follows the category and sharing arrangement stated in the package. Room availability, bedding, check-in/out and hotel policies remain subject to the hotel. Special requests such as room location, early/late check-in, connecting rooms or extra bedding are subject to availability and extra charge. Suitable comparable alternatives will be sought when changes become necessary.',
+      },
+      {
+        title: '13. Transportation and Sightseeing',
+        text: 'Transportation follows the confirmed itinerary and vehicle arrangement. Sightseeing may change due to weather, traffic, road closures, maintenance, local regulations or government instructions. Sequences may be rearranged for efficiency and safety. Optional services outside the itinerary are at the customer’s expense.',
+      },
+      {
+        title: '14. Passports, Visas and Travel Documentation',
+        text: 'Travellers are responsible for valid documents and accurate information, including passports, visas, government ID, entry permits, health documents and other authority requirements. Where assistance is included, reasonable support is provided, but visa approval, immigration clearance and entry remain under government authority and do not guarantee entry.',
+      },
+      {
+        title: '15. Traveller Responsibilities',
+        text: 'Travellers must provide accurate information, complete payments, arrive on time, carry valid documents, follow laws and instructions, respect fellow travellers and communities, disclose special assistance needs before departure, and safeguard personal belongings and documents.',
+      },
+      {
+        title: '16. Travel Insurance',
+        text: 'Customers are strongly encouraged to obtain suitable insurance for medical emergencies, interruptions, baggage loss and cancellations. Insurance is included only where expressly stated. Coverage and claims are governed by the insurer.',
+      },
+      {
+        title: '17. Itinerary Changes and Unforeseen Circumstances',
+        text: 'Travel may be affected by weather, natural disasters, flight/rail disruptions, political disturbances, strikes, restrictions, government advisories, closures, public health emergencies or other unforeseen circumstances. The responsible business will communicate changes and seek suitable alternatives. Additional expenditure, rescheduling and refunds follow applicable conditions, supplier policies and law.',
+      },
+      {
+        title: '18. Cancellation, Modification and Refunds',
+        text: 'Cancellation and modification requests must be submitted through authorised written channels. Charges and refund eligibility depend on cancellation date, package conditions, reserved/provided services, supplier charges and law. Read the detailed Cancellation and Refund Policy together with these Terms before making a payment.',
+      },
+      {
+        title: '19. Third-Party Travel Services',
+        text: 'Packages may involve airlines, hotels, transport operators, destination management companies, guides and other suppliers governed by their own terms and operational policies. The responsible business will exercise reasonable care in arranging services and assist with supplier issues. Statutory rights remain unaffected.',
+      },
+      {
+        title: '20. Intellectual Property',
+        text: 'Brand names, logos, photographs, tour descriptions, brochures, graphics and software are owned by or licensed to the respective business. Unauthorised commercial reproduction, modification, redistribution or misuse is prohibited.',
+      },
+      {
+        title: '21. Acceptable Use of Digital Platforms',
+        text: 'Users must not provide fraudulent information, attempt unauthorised access, interfere with platform functionality, misuse customer information, upload malicious/unlawful content or impersonate individuals/business representatives.',
+      },
+      {
+        title: '22. Privacy and Personal Information',
+        text: 'Personal information collection, processing and protection are governed by the Privacy Policy. Users should review that policy to understand how information is collected, used and protected.',
+      },
+      {
+        title: '23. Amendments to Terms',
+        text: 'Terms may be updated for operational, technology, service or legal changes. Updated terms will be published on the official website. Changes will not retrospectively alter agreed commercial conditions of confirmed bookings unless permitted by law or agreed with the customer.',
+      },
+      {
+        title: '24. Grievance Redressal and Dispute Resolution',
+        text: 'Customers may raise concerns through the official contact details of the responsible business. We endeavour to address grievances fairly and within applicable timelines. These Terms are governed by Indian law. Customers retain statutory rights to approach an appropriate court, consumer commission or competent authority.',
+      },
+      {
+        title: '25. Official Business and Contact Information',
+        text: 'GANTABYAA — Legal Name: Dibya Adhikary Chakraborty; GSTIN: 19BXKPA2958M1ZY; Sole Proprietorship; Registered Office: [Insert registered office address as per GST certificate]; Email: info@gantabyaa.com; Website: https://gantabyaa.com. COOCH BEHAR TRAVEL — Legal Name: Lipika Chakraborty; GSTIN: 19AGEPC8638A2ZL; Sole Proprietorship; Registered Office: Holding No. 97/15106, Yubraj Hotel Building, Stall 18, B.S. Road, Ward No. 20, Cooch Behar, West Bengal – 736101, India; Email: coochbehartravels2014@gmail.com; Phone & WhatsApp: +91 9932204885.',
       },
     ],
   },
