@@ -220,6 +220,34 @@ export const DrawerMenu: React.FC<DrawerMenuProps> = ({
 
           <View style={styles.divider} />
 
+          <Text style={styles.sectionHeader}>ABOUT & LEGAL</Text>
+
+          <Pressable style={styles.menuItem} onPress={() => handleNav('coochbehar_travel')}>
+            <Text style={styles.menuIcon}>🏖️</Text>
+            <Text style={styles.menuLabel}>About Coochbehar Travel</Text>
+            <Text style={styles.menuArrow}>›</Text>
+          </Pressable>
+
+          <Pressable style={styles.menuItem} onPress={() => handleNav('privacy_policy')}>
+            <Text style={styles.menuIcon}>🔒</Text>
+            <Text style={styles.menuLabel}>Privacy Policy</Text>
+            <Text style={styles.menuArrow}>›</Text>
+          </Pressable>
+
+          <Pressable style={styles.menuItem} onPress={() => handleNav('terms_conditions')}>
+            <Text style={styles.menuIcon}>📄</Text>
+            <Text style={styles.menuLabel}>Terms & Conditions</Text>
+            <Text style={styles.menuArrow}>›</Text>
+          </Pressable>
+
+          <Pressable style={styles.menuItem} onPress={() => handleNav('cancellation_refund')}>
+            <Text style={styles.menuIcon}>↩️</Text>
+            <Text style={styles.menuLabel}>Cancellation & Refund</Text>
+            <Text style={styles.menuArrow}>›</Text>
+          </Pressable>
+
+          <View style={styles.divider} />
+
           <Text style={styles.sectionHeader}>INSTANT SUPPORT</Text>
 
           <Pressable style={styles.menuItem} onPress={() => handleNav('contact')}>

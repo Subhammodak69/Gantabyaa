@@ -18,15 +18,17 @@ import { GoogleSignin, isErrorWithCode, statusCodes } from '@react-native-google
 import { OtpRequestData, getStoredReferralCode, googleAuth, requestOtp, verifyOtp } from '../api/tourApi';
 import { showApiError } from '../utils/toast';
 import { useAppDialog } from '../components/AppDialog';
+import { NavScreen } from '../types';
 
 type AuthMode = 'LOGIN' | 'SIGNUP';
 const GOOGLE_CLIENT_ID_WEB = '862608710351-m9n9qdpm33q9qvbmbjok9ia1cnftv0d7.apps.googleusercontent.com';
 
 interface Props {
   onLoginSuccess: (identifier: string) => void;
+  onNavigate: (screen: NavScreen) => void;
 }
 
-export const AuthScreen: React.FC<Props> = ({ onLoginSuccess }) => {
+export const AuthScreen: React.FC<Props> = ({ onLoginSuccess, onNavigate }) => {
   const { colors: COLORS, isDark } = useTheme();
   const styles = makeStyles(COLORS, isDark);
   const insets = useSafeAreaInsets();
@@ -409,6 +411,20 @@ export const AuthScreen: React.FC<Props> = ({ onLoginSuccess }) => {
           </Pressable>
         </View>
 
+        <View style={styles.legalLinks}>
+          <Pressable hitSlop={8} onPress={() => onNavigate('privacy_policy')}>
+            <Text style={styles.legalLinkText}>Privacy Policy</Text>
+          </Pressable>
+          <Text style={styles.legalSeparator}>•</Text>
+          <Pressable hitSlop={8} onPress={() => onNavigate('terms_conditions')}>
+            <Text style={styles.legalLinkText}>Terms of Service</Text>
+          </Pressable>
+          <Text style={styles.legalSeparator}>•</Text>
+          <Pressable hitSlop={8} onPress={() => onNavigate('cancellation_refund')}>
+            <Text style={styles.legalLinkText}>Cancellation & Refund</Text>
+          </Pressable>
+        </View>
+
       </ScrollView>
     </View>
   );
@@ -637,7 +653,7 @@ const makeStyles = (COLORS: ReturnType<typeof useTheme>['colors'], isDark: boole
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      marginTop: 18,
+      marginTop: 48,
       flexWrap: 'wrap',
     },
     footerText: {
@@ -649,5 +665,23 @@ const makeStyles = (COLORS: ReturnType<typeof useTheme>['colors'], isDark: boole
       color: isDark ? COLORS.gold : '#0E9DA5',
       fontWeight: '800',
       textDecorationLine: 'underline',
+    },
+    legalLinks: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      marginTop: 18,
+    },
+    legalLinkText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: isDark ? 'rgba(255, 255, 255, 0.72)' : COLORS.textSecondary,
+      textDecorationLine: 'underline',
+    },
+    legalSeparator: {
+      fontSize: 10,
+      color: isDark ? 'rgba(255, 255, 255, 0.45)' : COLORS.textMuted,
     },
   });

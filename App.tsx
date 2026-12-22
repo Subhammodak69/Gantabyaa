@@ -50,6 +50,8 @@ import { WalletScreen } from './src/screens/WalletScreen';
 import { PointsScreen } from './src/screens/PointsScreen';
 import { RankingScreen } from './src/screens/RankingScreen';
 import { ContactScreen } from './src/screens/ContactScreen';
+import { CoochbeharTravelScreen } from './src/screens/CoochbeharTravelScreen';
+import { LegalScreen } from './src/screens/LegalScreen';
 import { toastConfig } from './src/components/AppToast';
 import { showApiError } from './src/utils/toast';
 import { decodeReferral } from './src/utils/referral';
@@ -85,7 +87,16 @@ function AppInner() {
   }, []);
 
   const navigateTo = React.useCallback((screen: NavScreen) => {
-    if (!isLoggedInRef.current && screen !== 'auth' && screen !== 'splash' && screen !== 'contact') {
+    const publicScreens: NavScreen[] = [
+      'auth',
+      'splash',
+      'contact',
+      'coochbehar_travel',
+      'privacy_policy',
+      'terms_conditions',
+      'cancellation_refund',
+    ];
+    if (!isLoggedInRef.current && !publicScreens.includes(screen)) {
       setRootScreen('auth');
       return;
     }
@@ -698,6 +709,7 @@ function AppInner() {
         return (
           <AuthScreen
             onLoginSuccess={handleLoginSuccess}
+            onNavigate={navigateTo}
           />
         );
 
@@ -782,6 +794,18 @@ function AppInner() {
 
       case 'contact':
         return <ContactScreen onBack={goBack} />;
+
+      case 'coochbehar_travel':
+        return <CoochbeharTravelScreen onBack={goBack} onOpenContact={() => navigateTo('contact')} />;
+
+      case 'privacy_policy':
+        return <LegalScreen kind="privacy" onBack={goBack} onOpenContact={() => navigateTo('contact')} />;
+
+      case 'terms_conditions':
+        return <LegalScreen kind="terms" onBack={goBack} onOpenContact={() => navigateTo('contact')} />;
+
+      case 'cancellation_refund':
+        return <LegalScreen kind="cancellation" onBack={goBack} onOpenContact={() => navigateTo('contact')} />;
 
       case 'invoice_details':
         return selectedInvoice ? <InvoiceDetailsScreen invoice={selectedInvoice} onBack={goBack} /> : <BillsInvoicesScreen onOpenInvoice={openInvoiceDetails} />;

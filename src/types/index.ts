@@ -204,4 +204,8 @@ export type NavScreen =
   | 'document_viewer'
   | 'wishlist'
   | 'referrals'
-  | 'contact';
+  | 'contact'
+  | 'coochbehar_travel'
+  | 'privacy_policy'
+  | 'terms_conditions'
+  | 'cancellation_refund';
