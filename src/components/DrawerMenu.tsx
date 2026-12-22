@@ -222,6 +222,12 @@ export const DrawerMenu: React.FC<DrawerMenuProps> = ({
 
           <Text style={styles.sectionHeader}>ABOUT & LEGAL</Text>
 
+          <Pressable style={styles.menuItem} onPress={() => handleNav('about')}>
+            <Text style={styles.menuIcon}>ℹ️</Text>
+            <Text style={styles.menuLabel}>About Gantabyaa</Text>
+            <Text style={styles.menuArrow}>›</Text>
+          </Pressable>
+
           <Pressable style={styles.menuItem} onPress={() => handleNav('coochbehar_travel')}>
             <Text style={styles.menuIcon}>🏖️</Text>
             <Text style={styles.menuLabel}>About Coochbehar Travel</Text>
