@@ -35,6 +35,7 @@ export const AccountDeletionScreen: React.FC<Props> = ({ mode, user, onNavigate,
   const [otp, setOtp] = React.useState('');
   const [sendingOtp, setSendingOtp] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
+  const [deliveryTarget, setDeliveryTarget] = React.useState('');
   const identifier = user?.mobile || user?.email || '';
   const isAccountDeletion = mode === 'account';
 
@@ -55,7 +56,9 @@ export const AccountDeletionScreen: React.FC<Props> = ({ mode, user, onNavigate,
     if (!confirmed) return;
     setSendingOtp(true);
     try {
-      await requestOtp(identifier, isAccountDeletion ? 'DELETE_ACCOUNT' : 'DELETE_ACCOUNT_DATA');
+      const response = await requestOtp(identifier, isAccountDeletion ? 'DELETE_ACCOUNT' : 'DELETE_ACCOUNT_DATA');
+      const otpData = response.data;
+      setDeliveryTarget(otpData?.delivery_identifier || identifier);
       setOtp('');
       setOtpVisible(true);
     } catch (error) {
@@ -153,7 +156,7 @@ export const AccountDeletionScreen: React.FC<Props> = ({ mode, user, onNavigate,
           <Pressable style={styles.modalBackdrop} onPress={() => !deleting && setOtpVisible(false)} />
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Verify deletion</Text>
-            <Text style={styles.modalSubtitle}>Enter the verification code sent to {identifier}.</Text>
+            <Text style={styles.modalSubtitle}>Enter the verification code sent to {deliveryTarget || identifier}.</Text>
             <TextInput
               style={styles.otpInput}
               keyboardType="number-pad"

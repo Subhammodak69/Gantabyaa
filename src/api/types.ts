@@ -89,6 +89,8 @@ export interface AuthUser {
 export interface OtpRequestData {
   identifier: string;
   identifier_type: string;
+  delivery_identifier?: string;
+  delivery_type?: string;
   expires_in_sec: number;
   dev_otp?: string;
 }
