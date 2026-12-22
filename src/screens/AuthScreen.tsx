@@ -21,7 +21,7 @@ import { useAppDialog } from '../components/AppDialog';
 import { NavScreen } from '../types';
 
 type AuthMode = 'LOGIN' | 'SIGNUP';
-const GOOGLE_CLIENT_ID_WEB = '862608710351-m9n9qdpm33q9qvbmbjok9ia1cnftv0d7.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID_WEB = '862608710351-7fthpj731bl1lbapguv32b7adctptb3f.apps.googleusercontent.com';
 
 interface Props {
   onLoginSuccess: (identifier: string) => void;
