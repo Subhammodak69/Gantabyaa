@@ -3,7 +3,7 @@ import {Image, Linking, Pressable, StyleSheet, Text, View} from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import {ScrollView} from '../components/ScrollView';
 import COOCHBEHAR from '../config/coochbeharTravel.json';
-import {AppColors, useColors} from '../theme/theme';
+import {AppColors, useTheme} from '../theme/theme';
 
 interface CoochbeharTravelScreenProps {
   onBack: () => void;
@@ -43,8 +43,8 @@ export const CoochbeharTravelScreen: React.FC<CoochbeharTravelScreenProps> = ({
   onBack,
   onOpenContact,
 }) => {
-  const colors = useColors();
-  const styles = makeStyles(colors);
+  const {colors, isDark} = useTheme();
+  const styles = makeStyles(colors, isDark);
   const whatsappUrl = `https://wa.me/${COOCHBEHAR.whatsapp}?text=${encodeURIComponent(
     'Hello Cooch Behar Travel, I would like to make a travel enquiry.',
   )}`;
@@ -201,7 +201,7 @@ export const CoochbeharTravelScreen: React.FC<CoochbeharTravelScreenProps> = ({
   );
 };
 
-const makeStyles = (colors: AppColors) => StyleSheet.create({
+const makeStyles = (colors: AppColors, isDark: boolean) => StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.bg},
   header: {flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.bg},
   backButton: {width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, marginRight: 12},
@@ -209,12 +209,29 @@ const makeStyles = (colors: AppColors) => StyleSheet.create({
   headerTitle: {fontSize: 18, fontWeight: '900', color: colors.text},
   headerSubtitle: {fontSize: 11, color: colors.textSecondary, marginTop: 2},
   content: {padding: 16, paddingBottom: 35},
-  hero: {backgroundColor: colors.primaryDark, borderRadius: 16, padding: 18, marginBottom: 14},
-  logoPanel: {height: 115, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 12, marginBottom: 16},
+  hero: {
+    backgroundColor: isDark ? colors.primaryDark : colors.card,
+    borderWidth: isDark ? 0 : 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 14,
+  },
+  logoPanel: {
+    height: 115,
+    borderRadius: 12,
+    backgroundColor: isDark ? '#FFFFFF' : colors.surface,
+    borderWidth: isDark ? 0 : 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    marginBottom: 16,
+  },
   logo: {width: '100%', height: '100%'},
-  heroTitle: {fontSize: 24, lineHeight: 31, fontWeight: '900', color: colors.textLight},
-  heroSubtitle: {fontSize: 15, lineHeight: 22, fontWeight: '800', color: colors.gold, marginTop: 4},
-  heroText: {fontSize: 12, lineHeight: 19, color: colors.textSecondary, marginTop: 10},
+  heroTitle: {fontSize: 24, lineHeight: 31, fontWeight: '900', color: isDark ? colors.textLight : colors.text},
+  heroSubtitle: {fontSize: 15, lineHeight: 22, fontWeight: '800', color: isDark ? colors.gold : colors.primary, marginTop: 4},
+  heroText: {fontSize: 12, lineHeight: 19, color: isDark ? colors.textSecondary : colors.textSecondary, marginTop: 10},
   card: {backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 15, marginBottom: 12},
   sectionTitle: {fontSize: 14, fontWeight: '900', color: colors.text, marginBottom: 10},
   bodyText: {fontSize: 12, lineHeight: 19, color: colors.textSecondary, marginBottom: 8},

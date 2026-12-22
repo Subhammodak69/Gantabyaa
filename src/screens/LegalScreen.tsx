@@ -15,31 +15,75 @@ interface LegalScreenProps {
 const CONTENT: Record<LegalScreenKind, {title: string; subtitle: string; sections: {title: string; text: string}[]}> = {
   privacy: {
     title: 'Privacy Policy',
-    subtitle: 'How we handle personal information',
+    subtitle: 'Last updated: December 22, 2026',
     sections: [
       {
-        title: 'Business Responsibility',
-        text: 'Gantabyaa and Coochbehar Travel are separate legal and taxation identities. The business that directly provides the service and appears on the confirmation or invoice is responsible for information collected for that service.',
+        title: '1. Introduction',
+        text: 'Gantabyaa respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, process, store, share and protect personal information when you access the Gantabyaa website, mobile application or associated travel services. Gantabyaa is a registered sole proprietorship under Dibya Adhikary Chakraborty, GSTIN 19BXKPA2958M1ZY. Gantabyaa is associated with Cooch Behar Travel, separately registered under Lipika Chakraborty, GSTIN 19AGEPC8638A2ZL. Both businesses maintain independent legal identities and taxation records.',
       },
       {
-        title: 'Information We Collect',
-        text: 'We may collect your name, phone number, email address, travel preferences, booking details, identity documents where required, payment references and messages submitted through the app.',
+        title: '2. Information We Collect',
+        text: 'We may collect personal and contact information including name, mobile/WhatsApp number, email address and correspondence address; account information including registered mobile number, profile, authentication and OTP verification data; travel information including destinations, dates, traveller count, accommodation preferences, budget, enquiries, booking history and special requirements; booking and identification information including passport, government ID, visa, names, ages and nationality where necessary; and technical information including IP address, device/browser, app version, pages viewed, referral sources, interactions and diagnostic data.',
       },
       {
-        title: 'How We Use Information',
-        text: 'Information is used to process enquiries and bookings, communicate itinerary updates, provide support, meet tax and regulatory requirements, improve the app and send marketing only where consent has been given.',
+        title: '3. How We Collect Information',
+        text: 'We may receive information through website and mobile registration, OTP authentication, tour enquiry and customised travel forms, WhatsApp, email and telephone communications, social media advertising and enquiry forms, offline enquiries and booking procedures, and information provided during confirmed travel arrangements. We may also receive relevant information from authorised travel partners and service providers.',
       },
       {
-        title: 'Sharing and Security',
-        text: 'Information is shared only with hotels, airlines, transport operators, payment providers and service providers needed to fulfil a service. Reasonable technical and organisational safeguards are used to protect information.',
+        title: '4. How We Use Your Information',
+        text: 'Information may be used to create and manage accounts, verify identity and contact details, respond to enquiries, prepare itineraries and quotations, process bookings, maintain records, communicate confirmations and updates, coordinate suppliers, personalise recommendations, improve platform functionality, measure marketing performance, prevent fraud and unauthorised access, and meet legal, accounting and regulatory obligations. Consent will be obtained where required.',
       },
       {
-        title: 'Your Choices',
-        text: 'You may request access, correction or deletion of your information, subject to legal retention requirements. You may opt out of marketing communications at any time.',
+        title: '5. Marketing and Promotional Communications',
+        text: 'With your consent, we may contact you through WhatsApp, email, SMS, telephone or mobile push notifications about tour departures, destination recommendations, special offers, travel announcements and relevant updates. You may withdraw consent using unsubscribe options, removal requests or direct contact. Withdrawal does not affect essential communications about existing enquiries, confirmed bookings or ongoing travel arrangements.',
       },
       {
-        title: 'Contact',
-        text: 'Use the Contact Us screen to reach the responsible business. Coochbehar Travel can be contacted at coochbehartravels2014@gmail.com or +91 9932204885.',
+        title: '6. Cookies, Analytics and Advertising',
+        text: 'Our website and application may use cookies and similar technologies for functionality, user experience, login sessions and interaction analysis. Analytics and advertising technologies may evaluate visits, destination and package interest, campaign performance, enquiry sources and registrations. Optional tracking is subject to applicable consent requirements. Users can manage cookie preferences, device permissions and notification settings.',
+      },
+      {
+        title: '7. Sharing of Personal Information',
+        text: 'We may share information with airlines, transportation providers, hotels, destination management companies, local tour operators and guides, visa/documentation providers, technology and authentication providers, communication/customer support platforms, analytics and advertising providers where applicable, and government/regulatory authorities where legally required. Gantabyaa and Cooch Behar Travel may share relevant information for authorised enquiries, booking coordination and support. We do not sell personal information.',
+      },
+      {
+        title: '8. Payments and Financial Information',
+        text: 'Relevant transaction information may be maintained for booking confirmation, accounting, reconciliation and regulatory purposes. Use only authorised payment methods communicated by the responsible registered business. We do not request banking passwords, card PINs or payment authentication OTPs. Third-party payment providers may apply their own privacy policies.',
+      },
+      {
+        title: '9. Data Security',
+        text: 'We adopt reasonable technical and organisational measures to protect personal information against unauthorised access, misuse, disclosure, alteration and loss, including access controls, secure communication, restricted permissions and security reviews. Access is limited to authorised personnel and providers where necessary. No internet platform or electronic storage system can guarantee absolute security.',
+      },
+      {
+        title: '10. Data Retention',
+        text: 'Personal information is retained only as long as necessary for its purpose, requested services and applicable legal obligations. Retention periods vary by operational, accounting, security and regulatory requirements. Information no longer required will be securely deleted or anonymised. Certain booking, financial and legally required records may be retained after deletion requests where legally or legitimately required.',
+      },
+      {
+        title: '11. Account Deletion and Personal Data Removal',
+        text: 'Gantabyaa mobile users may request permanent account and personal information deletion through the account deletion option in the app, the dedicated website deletion request page, or email to our privacy contact. We may verify identity before processing. Upon successful processing, the account and associated information will be deleted except where retention is required for legal, financial, security or legitimate dispute-resolution purposes.',
+      },
+      {
+        title: '12. Your Privacy Rights',
+        text: 'Subject to applicable laws, you may request access to personal information, correction of inaccurate information, deletion of eligible information, withdrawal of applicable consent, opt-out from promotions or raise privacy concerns. We may verify identity before fulfilling access or deletion requests.',
+      },
+      {
+        title: '13. Children’s Privacy',
+        text: 'Account registration and independent booking services are intended for individuals aged 18 or above. Information relating to children may be collected where necessary for family holidays, educational tours or authorised arrangements through parents, legal guardians or authorised representatives. We do not knowingly collect children’s information for unrelated promotional purposes.',
+      },
+      {
+        title: '14. International Travel and Data Transfers',
+        text: 'For international travel arrangements, relevant traveller information may be shared with airlines, hotels, destination management companies, immigration authorities and authorised providers outside India where necessary for requested services and in accordance with applicable privacy requirements.',
+      },
+      {
+        title: '15. External Websites and Third-Party Services',
+        text: 'Our website and application may contain links to external websites, communication platforms and third-party services. External platforms operate under their own privacy policies and terms. Review those policies before sharing personal information.',
+      },
+      {
+        title: '16. Changes to This Privacy Policy',
+        text: 'We may update this policy to reflect changes in services, technologies, business practices or legal requirements. Revised policies will be published on our official website with an updated revision date. Additional notice or consent may be provided for material changes.',
+      },
+      {
+        title: '17. Privacy Queries and Grievances',
+        text: 'GANTABYAA — Legal Name: Dibya Adhikary Chakraborty; GSTIN: 19BXKPA2958M1ZY; Email: info@gantabyaa.com; Website: https://gantabyaa.com. COOCH BEHAR TRAVEL — Legal Name: Lipika Chakraborty; GSTIN: 19AGEPC8638A2ZL; Registered Office: Holding No. 97/15106, Yubraj Hotel Building, Stall 18, B.S. Road, Ward No. 20, Cooch Behar, West Bengal – 736101, India; Email: coochbehartravels2014@gmail.com; Phone: +91 9932204885.',
       },
     ],
   },
