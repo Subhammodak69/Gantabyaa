@@ -33,6 +33,7 @@ import { AuthScreen } from './src/screens/AuthScreen';
 import { NotificationsScreen } from './src/screens/NotificationsScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { ProfileDetailsScreen } from './src/screens/ProfileDetailsScreen';
+import { AccountDeletionScreen } from './src/screens/AccountDeletionScreen';
 import { EditProfileScreen } from './src/screens/EditProfileScreen';
 import { SessionsScreen } from './src/screens/SessionsScreen';
 import { NotificationSettingsScreen } from './src/screens/NotificationSettingsScreen';
@@ -606,7 +607,7 @@ function AppInner() {
     setRootScreen('auth');
   };
 
-  const protectedScreens: NavScreen[] = ['profile', 'profile_details', 'edit_profile', 'sessions', 'my_trips', 'my_enquiries', 'enquiry_details', 'enquiry_quotations', 'quotation_details', 'bills_invoices', 'invoice_details', 'booking_details', 'documents', 'document_viewer', 'wishlist', 'referrals', 'notifications', 'points'];
+  const protectedScreens: NavScreen[] = ['profile', 'profile_details', 'edit_profile', 'sessions', 'account_deletion', 'account_data_deletion', 'my_trips', 'my_enquiries', 'enquiry_details', 'enquiry_quotations', 'quotation_details', 'bills_invoices', 'invoice_details', 'booking_details', 'documents', 'document_viewer', 'wishlist', 'referrals', 'notifications', 'points'];
   const navigateWithAuth = (screen: NavScreen) => {
     if (protectedScreens.includes(screen) && !isLoggedIn) { navigateTo('auth'); return; }
     navigateTo(screen);
@@ -746,6 +747,12 @@ function AppInner() {
 
       case 'sessions':
         return <SessionsScreen onLogout={handleLogout} onNavigate={navigateWithAuth} />;
+
+      case 'account_deletion':
+        return <AccountDeletionScreen mode="account" user={user} onNavigate={navigateWithAuth} onLogout={handleLogout} />;
+
+      case 'account_data_deletion':
+        return <AccountDeletionScreen mode="data" user={user} onNavigate={navigateWithAuth} onLogout={handleLogout} />;
 
       case 'notification_settings':
         return <NotificationSettingsScreen isLoggedIn={isLoggedIn} />;

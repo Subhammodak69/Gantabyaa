@@ -105,7 +105,8 @@ export type CustomerOtpPurpose =
   | 'SIGNUP'
   | 'VERIFY_MOBILE'
   | 'VERIFY_EMAIL'
-  | 'DELETE_ACCOUNT';
+  | 'DELETE_ACCOUNT'
+  | 'DELETE_ACCOUNT_DATA';
 
 export interface SessionItem {
   id: string;

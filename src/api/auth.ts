@@ -135,7 +135,7 @@ export async function deleteAccount(payload: {
   visitor_id?: string;
   referral_code?: string;
 }): Promise<ApiEnvelope<null>> {
-  const { identifier, otp, name = '', purpose = 'LOGIN', visitor_id, referral_code = '' } = payload;
+  const { identifier, otp, name = '', purpose = 'DELETE_ACCOUNT', visitor_id, referral_code = '' } = payload;
   const visitorId = visitor_id || await getAuthVisitorId();
   return authenticated<ApiEnvelope<null>>('/api/v1/account/me', {
     method: 'DELETE',
@@ -146,6 +146,25 @@ export async function deleteAccount(payload: {
       purpose,
       ...(visitorId ? { visitor_id: visitorId } : {}),
       referral_code,
+    }),
+  });
+}
+
+export async function deleteAccountData(payload: {
+  identifier: string;
+  otp: string;
+  purpose?: CustomerOtpPurpose;
+  visitor_id?: string;
+}): Promise<ApiEnvelope<null>> {
+  const { identifier, otp, purpose = 'DELETE_ACCOUNT_DATA', visitor_id } = payload;
+  const visitorId = visitor_id || await getAuthVisitorId();
+  return authenticated<ApiEnvelope<null>>('/api/v1/account/me/data', {
+    method: 'DELETE',
+    body: JSON.stringify({
+      identifier,
+      otp,
+      purpose,
+      ...(visitorId ? { visitor_id: visitorId } : {}),
     }),
   });
 }

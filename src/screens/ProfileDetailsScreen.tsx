@@ -1,20 +1,15 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   Image,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
   Pressable,
   RefreshControl,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { ScrollView } from '../components/ScrollView';
 import Feather from 'react-native-vector-icons/Feather';
-import { AuthUser, deleteAccount, logoutAllSessions, requestOtp } from '../api/tourApi';
+import { AuthUser, logoutAllSessions } from '../api/tourApi';
 import { useTheme } from '../theme/theme';
 import { NavScreen } from '../types';
 import { useAppDialog } from '../components/AppDialog';
@@ -96,14 +91,9 @@ export const ProfileDetailsScreen: React.FC<Props> = ({ user, onNavigate, onLogo
   const styles = makeStyles(COLORS, isDark);
   const { showDialog } = useAppDialog();
   const [refreshing, setRefreshing] = React.useState(false);
-  const [deleteOtpModalVisible, setDeleteOtpModalVisible] = React.useState(false);
-  const [deleteOtp, setDeleteOtp] = React.useState('');
-  const [deletingAccount, setDeletingAccount] = React.useState(false);
-  const [sendingOtp, setSendingOtp] = React.useState(false);
   const handleRefresh = async () => { setRefreshing(true); try { await onRefresh?.(); } finally { setRefreshing(false); } };
   const displayName = user?.name || 'Traveller';
   const accountStatus = user?.is_active === false ? 'Inactive' : 'Active';
-  const identifier = user?.mobile || user?.email || '';
 
   const handleLogout = async () => {
     const confirmed = await showDialog({
@@ -134,56 +124,6 @@ export const ProfileDetailsScreen: React.FC<Props> = ({ user, onNavigate, onLogo
       });
     } catch (error) {
       showApiError(error, 'Could not log out other devices.');
-    }
-  };
-
-  const handleDeleteAccountPress = async () => {
-    const confirmed = await showDialog({
-      title: 'Delete account permanently?',
-      message: 'This will permanently erase your profile, trips, documents and enquiries. This cannot be undone.',
-      variant: 'warning',
-      confirmText: 'Continue',
-      cancelText: 'Cancel',
-    });
-    if (!confirmed) return;
-    if (!identifier) {
-      showApiError(new Error('No account identifier is available.'), 'Could not start account deletion.');
-      return;
-    }
-    setSendingOtp(true);
-    try {
-      await requestOtp(identifier, 'DELETE_ACCOUNT');
-      setDeleteOtp('');
-      setDeleteOtpModalVisible(true);
-    } catch (error) {
-      showApiError(error, 'Could not send verification code.');
-    } finally {
-      setSendingOtp(false);
-    }
-  };
-
-  const handleCancelDeleteOtp = () => {
-    setDeleteOtpModalVisible(false);
-    setDeleteOtp('');
-  };
-
-  const confirmDeleteAccount = async () => {
-    if (!deleteOtp.trim() || !identifier) return;
-    setDeletingAccount(true);
-    try {
-      await deleteAccount({ identifier, otp: deleteOtp.trim() });
-      setDeleteOtpModalVisible(false);
-      setDeleteOtp('');
-      await showDialog({
-        title: 'Account deleted',
-        message: 'Your account and all associated data have been permanently removed.',
-        variant: 'success',
-      });
-      onLogout(true);
-    } catch (error) {
-      showApiError(error, 'We could not verify that code. Please try again.');
-    } finally {
-      setDeletingAccount(false);
     }
   };
 
@@ -241,51 +181,22 @@ export const ProfileDetailsScreen: React.FC<Props> = ({ user, onNavigate, onLogo
       <Text style={styles.sectionTitle}>Danger zone</Text>
       <View style={styles.actionsCard}>
         <ProfileAction
+          icon="database"
+          title="Delete account data"
+          subtitle="Clear personal data but keep your account active"
+          onPress={() => onNavigate('account_data_deletion')}
+          styles={styles}
+          danger
+        />
+        <ProfileAction
           icon="trash-2"
-          title={sendingOtp ? 'Sending verification code…' : 'Delete account'}
+          title="Delete account"
           subtitle="Permanently erase your account and data"
-          onPress={sendingOtp ? () => {} : handleDeleteAccountPress}
+          onPress={() => onNavigate('account_deletion')}
           styles={styles}
           danger
         />
       </View>
-
-      <Modal visible={deleteOtpModalVisible} transparent animationType="fade" onRequestClose={handleCancelDeleteOtp}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalOverlay}>
-          <Pressable style={styles.modalBackdrop} onPress={handleCancelDeleteOtp} />
-          <View style={styles.otpModalCard}>
-            <View style={styles.otpDangerIcon}>
-              <Feather name="alert-triangle" size={22} color={COLORS.danger} />
-            </View>
-            <Text style={styles.otpModalTitle}>Verify account deletion</Text>
-            <Text style={styles.otpModalSubtitle}>Enter the verification code sent to {identifier}.</Text>
-            <TextInput
-              style={styles.otpInput}
-              keyboardType="number-pad"
-              value={deleteOtp}
-              onChangeText={setDeleteOtp}
-              placeholder="Enter 6-digit code"
-              placeholderTextColor={COLORS.textMuted}
-              maxLength={6}
-              editable={!deletingAccount}
-              autoFocus
-              textAlign="center"
-            />
-            <View style={styles.otpActions}>
-              <Pressable style={styles.otpCancelButton} onPress={handleCancelDeleteOtp} disabled={deletingAccount}>
-                <Text style={styles.otpCancelText}>Cancel</Text>
-              </Pressable>
-              <Pressable
-                style={[styles.otpConfirmButton, (!deleteOtp.trim() || deletingAccount) && styles.buttonDisabled]}
-                onPress={confirmDeleteAccount}
-                disabled={!deleteOtp.trim() || deletingAccount}
-              >
-                {deletingAccount ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.otpConfirmText}>Confirm delete</Text>}
-              </Pressable>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
 
       <Text style={styles.sectionTitle}>Emergency contact</Text>
       <View style={styles.sectionCard}>

@@ -191,6 +191,8 @@ export type NavScreen =
   | 'profile_details'
   | 'edit_profile'
   | 'sessions'
+  | 'account_deletion'
+  | 'account_data_deletion'
   | 'notification_settings'
   | 'my_trips'
   | 'my_enquiries'
