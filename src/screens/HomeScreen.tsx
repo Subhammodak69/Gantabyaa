@@ -6,6 +6,7 @@ import {
   Image,
   Pressable,
   RefreshControl,
+  Linking,
 } from 'react-native';
 import { ScrollView } from '../components/ScrollView';
 import { useTheme } from '../theme/theme';
@@ -14,10 +15,12 @@ import { TourCard } from '../components/TourCard';
 import { openWhatsAppChat } from '../api/tourApi';
 import { TourListSkeleton } from '../components/Skeleton';
 import { DestinationRecord } from '../api/types';
+import { HomePageConfig, HomePageSection } from '../api/tourApi';
 
 interface HomeScreenProps {
   tours: TourPackageSummary[];
   destinations: DestinationRecord[];
+  config?: HomePageConfig | null;
   loading: boolean;
   onRefresh: () => void;
   onSelectTour: (tour: TourPackageSummary) => void;
@@ -34,6 +37,7 @@ interface HomeScreenProps {
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   tours,
   destinations,
+  config,
   loading,
   onRefresh,
   onSelectTour,
@@ -53,12 +57,238 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const internationalTours = tours.filter(t => t.type === 'INTERNATIONAL');
   const internationalPosterImage = internationalTours.find(t => t.cover_image?.trim())?.cover_image?.trim();
 
+  const visibleSections = config?.sections
+    .filter(section => {
+      if (!section.enabled || section.devices?.mobile === false) return false;
+      if (!section.schedule) return true;
+      const now = Date.now();
+      const start = section.schedule.start ? Date.parse(section.schedule.start) : null;
+      const end = section.schedule.end ? Date.parse(section.schedule.end) : null;
+      return (!start || now >= start) && (!end || now < end);
+    })
+    .sort((left, right) => left.order - right.order) || [];
+
+  const openConfiguredLink = (link: string) => {
+    if (link === '/destinations') {
+      onNavigate('destinations');
+      return;
+    }
+    if (link === '/custom-tour-enquiry') {
+      onOpenCustomTour();
+      return;
+    }
+    if (link === '/tours?is_featured=true') {
+      onFilterType('FEATURED');
+      onNavigate('tours');
+      return;
+    }
+    if (link === '/tours?type=DOMESTIC') {
+      onFilterType('DOMESTIC');
+      onNavigate('tours');
+      return;
+    }
+    if (link === '/tours?type=INTERNATIONAL') {
+      onFilterType('INTERNATIONAL');
+      onNavigate('tours');
+      return;
+    }
+    if (link === '/tours?badge=SPECIAL_OFFER') {
+      onFilterSpecialOffers();
+      return;
+    }
+    onNavigate('tours');
+  };
+
+  const renderConfiguredSection = (section: HomePageSection) => {
+    const props = section.props || {};
+    const itemCount = Math.max(1, Math.min(12, Number(props.itemCount) || 4));
+
+    if (section.type === 'hero') {
+      const heading = String(props.heading || 'Explore Your Next Destination');
+      const highlight = String(props.highlight || '');
+      const highlightIndex = highlight ? heading.indexOf(highlight) : -1;
+      return (
+        <View style={styles.heroSection}>
+          {props.image ? <Image source={{uri: String(props.image)}} style={[styles.heroImage, {opacity: (Number(props.imageOpacity) || 55) / 100}]} /> : null}
+          <View style={styles.heroOverlay} />
+          <View style={styles.heroContent}>
+            {props.eyebrow ? <View style={styles.sinceBadge}><Text style={styles.sinceBadgeText}>{String(props.eyebrow).toUpperCase()}</Text></View> : null}
+            <Text style={styles.heroHeadline}>
+              {highlightIndex >= 0 ? (
+                <>
+                  {heading.slice(0, highlightIndex)}
+                  <Text style={styles.heroGold}>{highlight}</Text>
+                  {heading.slice(highlightIndex + highlight.length)}
+                </>
+              ) : heading}
+            </Text>
+            {props.subtitle ? <Text style={styles.heroSub}>{String(props.subtitle)}</Text> : null}
+          </View>
+        </View>
+      );
+    }
+
+    if (section.type === 'category_tabs') {
+      return (
+        <View style={styles.categoriesContainer}>
+          <Text style={styles.sectionEyebrow}>{String(props.title || 'Popular Categories').toUpperCase()}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryPills}>
+            {(Array.isArray(props.items) ? props.items : []).map((item: any, index: number) => (
+              <Pressable key={`${item.title}-${index}`} style={[styles.categoryCard, styles.catFeatured]} onPress={() => openConfiguredLink(String(item.link || '/tours'))}>
+                <Text style={styles.categoryIcon}>{item.icon === 'MapPin' ? '📍' : item.icon === 'Globe' ? '🌍' : item.icon === 'Tag' ? '🏷️' : '🧭'}</Text>
+                <Text style={styles.categoryTitle}>{String(item.title || '')}</Text>
+                {item.subtitle ? <Text style={styles.categorySub}>{String(item.subtitle)}</Text> : null}
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      );
+    }
+
+    if (section.type === 'destination_grid') {
+      return (
+        <View style={styles.destinationSection}>
+          <View style={styles.sectionHeaderRow}>
+            <View>
+              {props.eyebrow ? <Text style={styles.sectionEyebrow}>{String(props.eyebrow).toUpperCase()}</Text> : null}
+              <Text style={styles.sectionTitle}>{String(props.title || 'Trending Destinations')}</Text>
+            </View>
+            <Pressable onPress={() => openConfiguredLink(String(props.viewAllLink || '/destinations'))}><Text style={styles.viewAllText}>Browse All →</Text></Pressable>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.destinationScroll}>
+            {destinations.slice(0, itemCount).map(destination => (
+              <Pressable key={destination.id} style={styles.destinationCard} onPress={() => onSelectDestination(destination)}>
+                {destination.image_url ? <Image source={{uri: destination.image_url}} style={styles.destinationImage} /> : <View style={[styles.destinationImage, styles.destinationImageFallback]} />}
+                <View style={styles.destinationOverlay} />
+                <View style={styles.destinationContent}>
+                  <Text style={styles.destinationCount}>{destination.country || (destination.is_domestic ? 'DOMESTIC' : 'INTERNATIONAL')}</Text>
+                  <Text style={styles.destinationName} numberOfLines={1}>{destination.name}</Text>
+                  <Text style={styles.destinationExplore}>Explore →</Text>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      );
+    }
+
+    if (section.type === 'featured_packages' || section.type === 'package_grid') {
+      const filters = props.filters || {};
+      let sectionTours = section.type === 'featured_packages'
+        ? tours.filter(tour => tour.is_featured)
+        : tours.filter(tour => filters.type === 'ALL' || !filters.type || tour.type === filters.type);
+      if (filters.featuredOnly) sectionTours = sectionTours.filter(tour => tour.is_featured);
+      sectionTours = sectionTours.slice(0, itemCount);
+      return (
+        <View style={styles.section}>
+          <View style={styles.sectionHeaderRow}>
+            <View>
+              {props.eyebrow ? <Text style={styles.sectionEyebrow}>{String(props.eyebrow).toUpperCase()}</Text> : null}
+              <Text style={styles.sectionTitle}>{String(props.title || 'Tours')}</Text>
+            </View>
+            <Pressable onPress={() => openConfiguredLink(String(props.viewAllLink || '/tours'))}><Text style={styles.viewAllText}>View All →</Text></Pressable>
+          </View>
+          {loading && tours.length === 0 ? <TourListSkeleton /> : sectionTours.map((tour, index) => (
+            <TourCard key={`${tour.id || tour.slug}-${index}`} tour={tour} onPress={() => onSelectTour(tour)} onEnquire={onEnquireTour ? () => onEnquireTour(tour) : undefined} isSaved={savedTours.includes(tour.slug)} onToggleSave={() => onToggleSave(tour.slug)} />
+          ))}
+        </View>
+      );
+    }
+
+    if (section.type === 'testimonials') {
+      return (
+        <View style={styles.reviewsSection}>
+          {props.eyebrow ? <Text style={styles.sectionEyebrow}>{String(props.eyebrow).toUpperCase()}</Text> : null}
+          <Text style={styles.sectionTitle}>{String(props.title || 'Traveller Stories')}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.reviewsScroll}>
+            {(Array.isArray(props.items) ? props.items : []).map((item: any, index: number) => (
+              <View key={`${item.name}-${index}`} style={styles.reviewCard}>
+                <Text style={styles.reviewStars}>{'★'.repeat(Math.max(1, Math.min(5, Number(item.rating) || 5)))}</Text>
+                <Text style={styles.reviewQuote}>“{String(item.quote || '')}”</Text>
+                <Text style={styles.reviewerName}>{String(item.name || '')}{item.location ? ` · ${String(item.location)}` : ''}</Text>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      );
+    }
+
+    if (section.type === 'feature_grid') {
+      return (
+        <View style={styles.whySection}>
+          {props.eyebrow ? <Text style={styles.whyEyebrow}>{String(props.eyebrow).toUpperCase()}</Text> : null}
+          <Text style={styles.whyTitle}>{String(props.title || 'Travel with Confidence')}</Text>
+          <View style={styles.trustGrid}>
+            {(Array.isArray(props.items) ? props.items : []).map((item: any, index: number) => (
+              <View key={`${item.title}-${index}`} style={styles.trustItem}>
+                <Text style={styles.trustIcon}>{item.icon === 'ShieldCheck' ? '🛡️' : item.icon === 'Headphones' ? '🎧' : item.icon === 'HeartHandshake' ? '🤝' : '🏆'}</Text>
+                <Text style={styles.trustItemTitle}>{String(item.title || '')}</Text>
+                <Text style={styles.trustItemDesc}>{String(item.description || '')}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      );
+    }
+
+    if (section.type === 'cta') {
+      return (
+        <View style={styles.configuredCta}>
+          {props.eyebrow ? <Text style={styles.configuredCtaEyebrow}>{String(props.eyebrow).toUpperCase()}</Text> : null}
+          <Text style={styles.configuredCtaTitle}>{String(props.title || '')}</Text>
+          {props.body ? <Text style={styles.configuredCtaBody}>{String(props.body)}</Text> : null}
+          <View style={styles.configuredCtaActions}>
+            {(Array.isArray(props.actions) ? props.actions : []).map((action: any, index: number) => (
+              <Pressable key={`${action.label}-${index}`} style={styles.configuredCtaButton} onPress={() => Linking.openURL(String(action.url || ''))}>
+                <Text style={styles.configuredCtaButtonText}>{String(action.label || '')}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      );
+    }
+
+    if (section.type === 'image_text') {
+      return (
+        <View style={styles.configuredImageText}>
+          {props.image ? <Image source={{uri: String(props.image)}} style={styles.configuredImage} /> : null}
+          <View style={styles.configuredImageCopy}>
+            {props.eyebrow ? <Text style={styles.sectionEyebrow}>{String(props.eyebrow).toUpperCase()}</Text> : null}
+            <Text style={styles.sectionTitle}>{String(props.title || '')}</Text>
+            {props.body ? <Text style={styles.configuredBody}>{String(props.body)}</Text> : null}
+            {Array.isArray(props.badges) ? <Text style={styles.configuredBadges}>{props.badges.join(' · ')}</Text> : null}
+          </View>
+        </View>
+      );
+    }
+
+    if (section.type === 'rich_text') {
+      const plainText = String(props.html || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|li|h2|h3)>/gi, '\n')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .trim();
+      return <View style={styles.configuredRichText}><Text style={styles.configuredBody}>{plainText}</Text></View>;
+    }
+
+    return null;
+  };
+
   return (
     <ScrollView
       style={styles.container}
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={onRefresh} colors={[COLORS.primary]} />}
     >
+      {config ? (
+        visibleSections.map(section => (
+          <View key={section.id}>{renderConfiguredSection(section)}</View>
+        ))
+      ) : (
+        <>
       {/* Hero Banner */}
       <View style={styles.heroSection}>
         <Image
@@ -387,6 +617,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </View>
 
       <View style={styles.bottomSpacer} />
+        </>
+      )}
     </ScrollView>
   );
 };
@@ -776,5 +1008,79 @@ const makeStyles = (COLORS: ReturnType<typeof useTheme>['colors'], isDark: boole
     fontSize: 11,
     fontWeight: '700',
     color: COLORS.primary,
+  },
+  configuredCta: {
+    marginHorizontal: 16,
+    marginVertical: 12,
+    padding: 20,
+    borderRadius: 14,
+    backgroundColor: COLORS.primaryDark,
+  },
+  configuredCtaEyebrow: {
+    color: COLORS.gold,
+    fontSize: 9,
+    fontWeight: '900',
+    letterSpacing: 1,
+    marginBottom: 5,
+  },
+  configuredCtaTitle: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '900',
+  },
+  configuredCtaBody: {
+    color: '#CBD5E1',
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 7,
+  },
+  configuredCtaActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 9,
+    marginTop: 15,
+  },
+  configuredCtaButton: {
+    backgroundColor: COLORS.gold,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 6,
+  },
+  configuredCtaButtonText: {
+    color: '#0F172A',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  configuredImageText: {
+    marginHorizontal: 16,
+    marginVertical: 12,
+    borderRadius: 14,
+    overflow: 'hidden',
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  configuredImage: {
+    width: '100%',
+    height: 180,
+  },
+  configuredImageCopy: {
+    padding: 16,
+  },
+  configuredBody: {
+    color: COLORS.textSecondary,
+    fontSize: 12,
+    lineHeight: 19,
+    marginTop: 7,
+  },
+  configuredBadges: {
+    color: COLORS.primary,
+    fontSize: 11,
+    fontWeight: '800',
+    marginTop: 10,
+  },
+  configuredRichText: {
+    paddingHorizontal: 16,
+    paddingVertical: 18,
   },
 });

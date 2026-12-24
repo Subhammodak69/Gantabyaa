@@ -5,3 +5,4 @@ export * from './visitors';
 export * from './auth';
 export * from './tours';
 export * from './user';
+export * from './homePage';

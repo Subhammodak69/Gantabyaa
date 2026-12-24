@@ -13,7 +13,7 @@ import {
   TravelDocument,
 } from './src/types';
 import { DestinationRecord, Quotation } from './src/api/types';
-import { fetchTourPackages, fetchAllDestinations, fetchMe, fetchEnquiries, fetchWishlist, fetchNotifications, markNotificationRead, markAllNotificationsRead as markAllNotificationsReadApi, getAccessToken, refreshSession, logout as logoutApi, identifyVisitor, getTrackedVisitorId, startVisitorSession, heartbeatVisitorSession, endVisitorSession, trackVisitorEvent, AuthUser, EnquiryRecord, addWishlistItem, removeWishlistItem, validateReferralCode, REFERRAL_CODE_KEY } from './src/api/tourApi';
+import { fetchTourPackages, fetchAllDestinations, fetchHomePageConfig, fetchMe, fetchEnquiries, fetchWishlist, fetchNotifications, markNotificationRead, markAllNotificationsRead as markAllNotificationsReadApi, getAccessToken, refreshSession, logout as logoutApi, identifyVisitor, getTrackedVisitorId, startVisitorSession, heartbeatVisitorSession, endVisitorSession, trackVisitorEvent, AuthUser, EnquiryRecord, addWishlistItem, removeWishlistItem, validateReferralCode, REFERRAL_CODE_KEY, HomePageConfig } from './src/api/tourApi';
 import { createNotificationSocket, createVisitorSocket } from './src/realtime/socket';
 
 // Components
@@ -182,6 +182,7 @@ function AppInner() {
   }, [visitorReady]);
   const [tours, setTours] = useState<TourPackageSummary[]>([]);
   const [destinations, setDestinations] = useState<DestinationRecord[]>([]);
+  const [homePageConfig, setHomePageConfig] = useState<HomePageConfig | null>(null);
   const [selectedDestination, setSelectedDestination] = useState<DestinationRecord | null>(null);
   const [loadingDestinations, setLoadingDestinations] = useState(true);
   const [loadingTours, setLoadingTours] = useState(true);
@@ -294,7 +295,16 @@ function AppInner() {
   }, []);
 
   const loadHomeContent = useCallback(async () => {
-    await Promise.all([loadTours(), loadDestinations()]);
+    await Promise.all([
+      loadTours(),
+      loadDestinations(),
+      fetchHomePageConfig()
+        .then(setHomePageConfig)
+        .catch(error => {
+          setHomePageConfig(null);
+          showApiError(error, 'We could not load the configured home page. Showing the default layout.');
+        }),
+    ]);
   }, [loadTours, loadDestinations]);
 
   useEffect(() => {
@@ -585,6 +595,7 @@ function AppInner() {
       pendingSharedFileRef.current = null;
       setRootScreen('documents');
     } else {
+      setRootScreen('home');
       navigateTo('profile');
     }
   };
@@ -632,6 +643,7 @@ function AppInner() {
           <HomeScreen
             tours={tours}
             destinations={destinations}
+            config={homePageConfig}
             loading={loadingTours}
             onRefresh={loadHomeContent}
             onSelectTour={handleSelectTour}
@@ -835,6 +847,7 @@ function AppInner() {
           <HomeScreen
             tours={tours}
             destinations={destinations}
+            config={homePageConfig}
             loading={loadingTours}
             onRefresh={loadHomeContent}
             onSelectTour={handleSelectTour}
