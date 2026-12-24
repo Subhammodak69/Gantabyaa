@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Linking,
 } from 'react-native';
+import Video from 'react-native-video';
 import { ScrollView } from '../components/ScrollView';
 import { useTheme } from '../theme/theme';
 import { TourPackageSummary, NavScreen } from '../types';
@@ -33,6 +34,51 @@ interface HomeScreenProps {
   savedTours: string[];
   onToggleSave: (slug: string) => void;
 }
+
+const ConfiguredImageTextMedia: React.FC<{
+  image?: string;
+  video?: string;
+  imageAlt?: string;
+  imageLabel?: string;
+  styles: ReturnType<typeof makeStyles>;
+}> = ({image, video, imageAlt, imageLabel, styles}) => {
+  const [videoFailed, setVideoFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setVideoFailed(false);
+  }, [video]);
+
+  return (
+    <View style={styles.configuredMedia}>
+      {image ? (
+        <Image
+          source={{uri: image}}
+          style={styles.configuredMediaAsset}
+          resizeMode="cover"
+          accessibilityLabel={imageAlt || 'Gantabyaa journey'}
+        />
+      ) : null}
+      {video && !videoFailed ? (
+        <Video
+          source={{uri: video}}
+          style={styles.configuredMediaAsset}
+          resizeMode="cover"
+          repeat
+          muted
+          paused={false}
+          playInBackground={false}
+          playWhenInactive={false}
+          onError={() => setVideoFailed(true)}
+        />
+      ) : null}
+      {imageLabel ? (
+        <View style={styles.configuredMediaLabel}>
+          <Text style={styles.configuredMediaLabelText}>{imageLabel}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+};
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   tours,
@@ -249,14 +295,48 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     }
 
     if (section.type === 'image_text') {
+      const title = String(props.title || '');
+      const highlight = String(props.highlight || '');
+      const highlightIndex = highlight ? title.indexOf(highlight) : -1;
       return (
         <View style={styles.configuredImageText}>
-          {props.image ? <Image source={{uri: String(props.image)}} style={styles.configuredImage} /> : null}
+          <ConfiguredImageTextMedia
+            image={props.image ? String(props.image) : undefined}
+            video={props.video ? String(props.video) : undefined}
+            imageAlt={props.imageAlt ? String(props.imageAlt) : undefined}
+            imageLabel={props.imageLabel ? String(props.imageLabel) : undefined}
+            styles={styles}
+          />
           <View style={styles.configuredImageCopy}>
             {props.eyebrow ? <Text style={styles.sectionEyebrow}>{String(props.eyebrow).toUpperCase()}</Text> : null}
-            <Text style={styles.sectionTitle}>{String(props.title || '')}</Text>
+            <Text style={styles.sectionTitle}>
+              {highlightIndex >= 0 ? (
+                <>
+                  {title.slice(0, highlightIndex)}
+                  <Text style={styles.configuredHighlight}>{highlight}</Text>
+                  {title.slice(highlightIndex + highlight.length)}
+                </>
+              ) : title}
+            </Text>
             {props.body ? <Text style={styles.configuredBody}>{String(props.body)}</Text> : null}
             {Array.isArray(props.badges) ? <Text style={styles.configuredBadges}>{props.badges.join(' · ')}</Text> : null}
+            {Array.isArray(props.actions) && props.actions.length > 0 ? (
+              <View style={styles.configuredImageTextActions}>
+                {props.actions.map((action: any, index: number) => (
+                  <Pressable
+                    key={`${action.label}-${index}`}
+                    style={styles.configuredImageTextButton}
+                    onPress={() => {
+                      const url = String(action.url || '');
+                      if (url.startsWith('/')) openConfiguredLink(url);
+                      else if (url) Linking.openURL(url);
+                    }}
+                  >
+                    <Text style={styles.configuredImageTextButtonText}>{String(action.label || '')}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
           </View>
         </View>
       );
@@ -1028,9 +1108,31 @@ const makeStyles = (COLORS: ReturnType<typeof useTheme>['colors'], isDark: boole
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  configuredImage: {
+  configuredMedia: {
+    position: 'relative',
     width: '100%',
     height: 180,
+    overflow: 'hidden',
+    backgroundColor: COLORS.primaryDark,
+  },
+  configuredMediaAsset: {
+    ...StyleSheet.absoluteFill,
+    width: '100%',
+    height: '100%',
+  },
+  configuredMediaLabel: {
+    position: 'absolute',
+    left: 12,
+    bottom: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: 'rgba(7, 29, 43, 0.88)',
+  },
+  configuredMediaLabelText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800',
   },
   configuredImageCopy: {
     padding: 16,
@@ -1046,6 +1148,26 @@ const makeStyles = (COLORS: ReturnType<typeof useTheme>['colors'], isDark: boole
     fontSize: 11,
     fontWeight: '800',
     marginTop: 10,
+  },
+  configuredHighlight: {
+    color: COLORS.primary,
+  },
+  configuredImageTextActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 9,
+    marginTop: 14,
+  },
+  configuredImageTextButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  configuredImageTextButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
   },
   configuredRichText: {
     paddingHorizontal: 16,

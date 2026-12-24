@@ -72,7 +72,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           <Text style={styles.brandEyebrow}>TRAVEL · DISCOVER · REPEAT</Text>
           <View style={styles.logoCircle}>
             <Image
-              source={require('../assets/gantabya-transparent.png')}
+              source={require('../assets/gantabya-transparent-dark.png')}
               style={styles.brandLogo}
               resizeMode="contain"
             />
