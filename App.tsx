@@ -60,6 +60,8 @@ import { decodeReferral } from './src/utils/referral';
 import { AppDialogProvider } from './src/components/AppDialog';
 import { getInitialSharedFile, SharedFile, subscribeToSharedFiles } from './src/native/shareIntent';
 
+const EXIT_PRESS_INTERVAL_MS = 2000;
+
 function AppInner() {
   const appColors = useColors();
   const colorScheme = useAppColorScheme();
@@ -74,6 +76,7 @@ function AppInner() {
   const identifiedCustomerRef = React.useRef<string | null>(null);
   const isLoggedInRef = React.useRef(false);
   const authResolvedRef = React.useRef(false);
+  const exitBackPressRef = React.useRef<number | null>(null);
   const [visitorReady, setVisitorReady] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<TravelDocument | null>(null);
   const [sharedFile, setSharedFile] = useState<SharedFile | null>(null);
@@ -83,12 +86,14 @@ function AppInner() {
   }, []);
 
   const setRootScreen = React.useCallback((screen: NavScreen) => {
+    exitBackPressRef.current = null;
     screenHistory.current = [screen];
     currentScreenRef.current = screen;
     setCurrentScreen(screen);
   }, []);
 
   const navigateTo = React.useCallback((screen: NavScreen) => {
+    exitBackPressRef.current = null;
     const publicScreens: NavScreen[] = [
       'auth',
       'splash',
@@ -144,7 +149,24 @@ function AppInner() {
   const goBack = React.useCallback(() => {
     pendingSharedFileRef.current = null;
     setSharedFile(null);
-    if (screenHistory.current.length <= 1) return false;
+    if (screenHistory.current.length <= 1) {
+      const now = Date.now();
+      if (
+        exitBackPressRef.current !== null
+        && now - exitBackPressRef.current < EXIT_PRESS_INTERVAL_MS
+      ) {
+        return false;
+      }
+
+      exitBackPressRef.current = now;
+      Toast.show({
+        type: 'info',
+        text1: 'Press back again to exit',
+        position: 'bottom',
+        visibilityTime: EXIT_PRESS_INTERVAL_MS,
+      });
+      return true;
+    }
     screenHistory.current = screenHistory.current.slice(0, -1);
     setCurrentScreen(screenHistory.current[screenHistory.current.length - 1]);
     return true;
@@ -908,7 +930,7 @@ function AppInner() {
 
         {showHeader && (
           <Header
-            title="GANTABYA"
+            title="GANTABYAA"
             showBack={currentScreen !== 'home'}
             onBack={goBack}
             onOpenMenu={() => setDrawerVisible(v => !v)}

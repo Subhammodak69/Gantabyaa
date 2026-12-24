@@ -584,41 +584,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </View>
       </View>
 
-      {/* Reviews Showcase */}
-      <View style={styles.reviewsSection}>
-        <Text style={styles.sectionEyebrow}>REAL EXPERIENCES</Text>
-        <Text style={styles.sectionTitle}>Traveller Stories</Text>
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.reviewsScroll}>
-          <View style={styles.reviewCard}>
-            <Text style={styles.reviewStars}>★★★★★</Text>
-            <Text style={styles.reviewQuote}>
-              “Everything was planned so smoothly. Hotels, transfers and sightseeing in Kashmir were perfectly organized!”
-            </Text>
-            <Text style={styles.reviewerName}>Ananya Sharma · Kolkata</Text>
-          </View>
-
-          <View style={styles.reviewCard}>
-            <Text style={styles.reviewStars}>★★★★★</Text>
-            <Text style={styles.reviewQuote}>
-              “The Shinkansen bullet train and Mount Fuji views in Japan were unforgettable. Very attentive tour managers.”
-            </Text>
-            <Text style={styles.reviewerName}>Dr. Tanmoy Banerjee · Siliguri</Text>
-          </View>
-
-          <View style={styles.reviewCard}>
-            <Text style={styles.reviewStars}>★★★★★</Text>
-            <Text style={styles.reviewQuote}>
-              “One of our best family trips. Gantabyaa provided delicious meals and 4-star stays throughout.”
-            </Text>
-            <Text style={styles.reviewerName}>Rahul Verma · Cooch Behar</Text>
-          </View>
-        </ScrollView>
-      </View>
-
-      <View style={styles.bottomSpacer} />
         </>
       )}
+      <View style={styles.bottomSpacer} />
     </ScrollView>
   );
 };

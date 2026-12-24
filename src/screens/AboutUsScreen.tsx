@@ -137,8 +137,10 @@ export const AboutUsScreen: React.FC<AboutUsScreenProps> = ({
         </View>
 
         <View style={styles.card}>
-          <Feather name="shield" size={22} color={colors.primary} />
-          <Text style={styles.sectionTitle}>Our Association With Coochbehar Travel</Text>
+          <View style={styles.associationHeading}>
+            <Feather name="shield" size={22} color={colors.primary} />
+            <Text style={styles.associationTitle}>Our Association With Coochbehar Travel</Text>
+          </View>
           <Text style={styles.bodyText}>
             Gantabyaa and Cooch Behar Travel are associated businesses that combine established travel
             industry expertise with modern digital capabilities.
@@ -215,9 +217,11 @@ const makeStyles = (colors: AppColors) =>
     hero: {backgroundColor: colors.primaryDark, borderRadius: 16, padding: 20, marginBottom: 14},
     eyebrow: {fontSize: 10, fontWeight: '900', letterSpacing: 1.6, color: colors.gold, marginBottom: 8},
     heroTitle: {fontSize: 25, lineHeight: 31, fontWeight: '900', color: colors.textLight},
-    heroText: {fontSize: 13, lineHeight: 21, color: colors.textSecondary, marginTop: 10},
+    heroText: {fontSize: 13, lineHeight: 21, color: colors.textLight, opacity: 0.92, marginTop: 10},
     card: {backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 16, marginBottom: 12},
     sectionTitle: {fontSize: 15, fontWeight: '900', color: colors.text, marginBottom: 8},
+    associationHeading: {flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8},
+    associationTitle: {flex: 1, fontSize: 15, fontWeight: '900', color: colors.text},
     bodyText: {fontSize: 12, lineHeight: 20, color: colors.textSecondary, marginBottom: 8},
     item: {paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 10},
     itemTitle: {fontSize: 13, fontWeight: '900', color: colors.text, marginBottom: 4},
