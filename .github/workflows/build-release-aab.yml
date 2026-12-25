@@ -32,6 +32,7 @@ jobs:
       - name: Build signed AAB
         working-directory: android
         run: |
+          chmod +x gradlew
           ./gradlew bundleRelease --no-daemon \
             -PMYAPP_UPLOAD_STORE_FILE=../my-upload-key.keystore \
             -PMYAPP_UPLOAD_STORE_PASSWORD=ci-build-password \
