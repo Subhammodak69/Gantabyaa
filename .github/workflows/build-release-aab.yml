@@ -1,0 +1,44 @@
+name: Build release AAB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - name: Create temporary signing key
+        run: |
+          keytool -genkeypair \
+            -keystore android/my-upload-key.keystore \
+            -storepass ci-build-password \
+            -keypass ci-build-password \
+            -alias ci-upload \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=CI Build, OU=Mobile, O=Gantabyaa, L=Kolkata, ST=West Bengal, C=IN"
+      - name: Build signed AAB
+        working-directory: android
+        run: |
+          ./gradlew bundleRelease --no-daemon \
+            -PMYAPP_UPLOAD_STORE_FILE=../my-upload-key.keystore \
+            -PMYAPP_UPLOAD_STORE_PASSWORD=ci-build-password \
+            -PMYAPP_UPLOAD_KEY_ALIAS=ci-upload \
+            -PMYAPP_UPLOAD_KEY_PASSWORD=ci-build-password
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gantabyaa-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
