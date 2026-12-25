@@ -1,6 +1,8 @@
 name: Build release AAB
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -18,28 +20,31 @@ jobs:
           java-version: 17
           cache: gradle
       - run: npm ci
-      - name: Create temporary signing key
+      - name: Restore upload keystore
+        env:
+          MYAPP_UPLOAD_KEYSTORE_BASE64: ${{ secrets.MYAPP_UPLOAD_KEYSTORE_BASE64 }}
         run: |
-          keytool -genkeypair \
-            -keystore android/my-upload-key.keystore \
-            -storepass ci-build-password \
-            -keypass ci-build-password \
-            -alias ci-upload \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=CI Build, OU=Mobile, O=Gantabyaa, L=Kolkata, ST=West Bengal, C=IN"
+          if [ -z "$MYAPP_UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "::error::MYAPP_UPLOAD_KEYSTORE_BASE64 is not configured"
+            exit 1
+          fi
+          printf '%s' "$MYAPP_UPLOAD_KEYSTORE_BASE64" | base64 --decode > android/my-upload-key.keystore
       - name: Build signed AAB
         working-directory: android
+        env:
+          MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.MYAPP_UPLOAD_STORE_PASSWORD }}
+          MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.MYAPP_UPLOAD_KEY_ALIAS }}
+          MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.MYAPP_UPLOAD_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon \
             -PMYAPP_UPLOAD_STORE_FILE=../my-upload-key.keystore \
-            -PMYAPP_UPLOAD_STORE_PASSWORD=ci-build-password \
-            -PMYAPP_UPLOAD_KEY_ALIAS=ci-upload \
-            -PMYAPP_UPLOAD_KEY_PASSWORD=ci-build-password
+            -PMYAPP_UPLOAD_STORE_PASSWORD="$MYAPP_UPLOAD_STORE_PASSWORD" \
+            -PMYAPP_UPLOAD_KEY_ALIAS="$MYAPP_UPLOAD_KEY_ALIAS" \
+            -PMYAPP_UPLOAD_KEY_PASSWORD="$MYAPP_UPLOAD_KEY_PASSWORD"
       - uses: actions/upload-artifact@v4
         with:
           name: gantabyaa-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+          retention-days: 30
