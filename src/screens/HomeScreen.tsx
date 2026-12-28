@@ -285,8 +285,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {props.body ? <Text style={styles.configuredCtaBody}>{String(props.body)}</Text> : null}
           <View style={styles.configuredCtaActions}>
             {(Array.isArray(props.actions) ? props.actions : []).map((action: any, index: number) => (
-              <Pressable key={`${action.label}-${index}`} style={styles.configuredCtaButton} onPress={() => Linking.openURL(String(action.url || ''))}>
-                <Text style={styles.configuredCtaButtonText}>{String(action.label || '')}</Text>
+              <Pressable
+                key={`${action.label}-${index}`}
+                style={[
+                  styles.configuredCtaButton,
+                  action.style === 'whatsapp' && styles.configuredCtaWhatsappButton,
+                  action.style === 'primary' && styles.configuredCtaPrimaryButton,
+                  action.style === 'outline' && styles.configuredCtaOutlineButton,
+                ]}
+                onPress={() => Linking.openURL(String(action.url || ''))}
+              >
+                <Text
+                  style={[
+                    styles.configuredCtaButtonText,
+                    ['whatsapp', 'primary'].includes(action.style) && styles.configuredCtaBrandButtonText,
+                    action.style === 'outline' && styles.configuredCtaOutlineButtonText,
+                  ]}
+                >
+                  {String(action.label || '')}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -1094,10 +1111,27 @@ const makeStyles = (COLORS: ReturnType<typeof useTheme>['colors'], isDark: boole
     paddingVertical: 10,
     borderRadius: 6,
   },
+  configuredCtaWhatsappButton: {
+    backgroundColor: '#25D366',
+  },
+  configuredCtaPrimaryButton: {
+    backgroundColor: '#0094DA',
+  },
+  configuredCtaOutlineButton: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#0094DA',
+  },
   configuredCtaButtonText: {
     color: '#0F172A',
     fontSize: 12,
     fontWeight: '800',
+  },
+  configuredCtaBrandButtonText: {
+    color: '#FFFFFF',
+  },
+  configuredCtaOutlineButtonText: {
+    color: '#0094DA',
   },
   configuredImageText: {
     marginHorizontal: 16,
