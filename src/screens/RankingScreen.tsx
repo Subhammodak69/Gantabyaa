@@ -90,7 +90,7 @@ export const RankingScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   useEffect(() => {
     fetchPublicLeaderboardConfiguration()
       .then(setLeaderboardConfig)
-      .catch(() => setLeaderboardConfig({ enabled: false, is_visible: true }));
+      .catch(() => setLeaderboardConfig({ enabled: false, is_visible: false }));
   }, []);
   useEffect(() => { loadRanking(); }, [loadRanking]);
 
