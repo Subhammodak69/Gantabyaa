@@ -24,6 +24,7 @@ import {
   PaginatedResult,
   EnumList,
   AccountPoints,
+  LeaderboardConfiguration,
   PointsCustomer,
   PointsPagination,
 } from './types';
@@ -393,4 +394,8 @@ export async function fetchPublicRanking(
   return request<ApiEnvelope<PointsCustomer[]> & { pagination?: PointsPagination }>(
     `/api/v1/public/ranking?page=${page}&page_size=${pageSize}`
   );
+}
+
+export async function fetchPublicLeaderboardConfiguration(): Promise<LeaderboardConfiguration> {
+  return request<LeaderboardConfiguration>(`/api/v1/public/ranking/configuration`);
 }

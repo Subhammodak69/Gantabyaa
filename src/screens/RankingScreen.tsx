@@ -10,8 +10,12 @@ import {
 import { ScrollView } from '../components/ScrollView';
 import Feather from 'react-native-vector-icons/Feather';
 import type { ScrollViewInstance } from 'react-native';
-import { fetchAccountPoints, fetchPublicRanking } from '../api/tourApi';
-import { PointsCustomer, PointsPagination } from '../api/types';
+import {
+  fetchAccountPoints,
+  fetchPublicLeaderboardConfiguration,
+  fetchPublicRanking,
+} from '../api/tourApi';
+import { LeaderboardConfiguration, PointsCustomer, PointsPagination } from '../api/types';
 import { AppColors, useTheme } from '../theme/theme';
 
 const PAGE_SIZE = 10;
@@ -28,6 +32,7 @@ export const RankingScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [locating, setLocating] = useState(false);
   const [myRank, setMyRank] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [leaderboardConfig, setLeaderboardConfig] = useState<LeaderboardConfiguration | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const loadRanking = useCallback(async (nextPage = 1, refresh = false) => {
@@ -82,7 +87,32 @@ export const RankingScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     }
   };
 
+  useEffect(() => {
+    fetchPublicLeaderboardConfiguration()
+      .then(setLeaderboardConfig)
+      .catch(() => setLeaderboardConfig({ enabled: false, is_visible: true }));
+  }, []);
   useEffect(() => { loadRanking(); }, [loadRanking]);
+
+  if (leaderboardConfig && !leaderboardConfig.is_visible) {
+    return (
+      <View style={styles.screen}>
+        <View style={styles.header}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back" style={styles.backButton} onPress={onBack}>
+            <Feather name="arrow-left" size={21} color={colors.text} />
+          </Pressable>
+          <View style={styles.headerCopy}>
+            <Text style={styles.headerTitle}>Public leaderboard</Text>
+          </View>
+        </View>
+        <Text style={styles.empty}>
+          {leaderboardConfig.event_name
+            ? `${leaderboardConfig.event_name} is not currently available.`
+            : 'The leaderboard is not available at this time.'}
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.screen}>

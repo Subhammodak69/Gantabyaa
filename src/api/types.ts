@@ -478,6 +478,14 @@ export interface PointsPagination {
   total_pages: number;
 }
 
+export interface LeaderboardConfiguration {
+  enabled: boolean;
+  start_date?: string | null;
+  end_date?: string | null;
+  event_name?: string | null;
+  is_visible: boolean;
+}
+
 export interface AccountPoints {
   points_balance: string | number;
   rank: number;
