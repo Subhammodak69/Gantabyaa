@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { ScrollView } from '../components/ScrollView';
 import Feather from 'react-native-vector-icons/Feather';
-import { fetchAccountPoints } from '../api/tourApi';
+import { fetchAccountPoints, fetchPublicLeaderboardConfiguration } from '../api/tourApi';
 import { AccountPoints, PointsTransaction } from '../api/types';
 import { AppColors, useTheme } from '../theme/theme';
 
@@ -38,6 +38,13 @@ export const PointsScreen: React.FC<{
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
+  const [leaderboardVisible, setLeaderboardVisible] = useState(false);
+
+  useEffect(() => {
+    fetchPublicLeaderboardConfiguration()
+      .then((configuration) => setLeaderboardVisible(configuration?.is_visible === true))
+      .catch(() => setLeaderboardVisible(false));
+  }, []);
 
   const loadPoints = useCallback(async (page = 1, refresh = false) => {
     if (refresh) setRefreshing(true);
@@ -95,14 +102,16 @@ export const PointsScreen: React.FC<{
           <Text style={styles.balanceLabel}>AVAILABLE POINTS</Text>
           <Text style={styles.balanceValue}>{account ? formatPoints(account.points_balance) : loading ? 'Loading…' : '—'}</Text>
           <Text style={styles.balanceCaption}>Points earned on your Gantabyaa journeys</Text>
-          {account && <View style={styles.rankBadge}><Feather name="award" size={15} color={colors.gold} /><Text style={styles.rankText}>Your rank · #{account.rank}</Text></View>}
+          {leaderboardVisible && account && <View style={styles.rankBadge}><Feather name="award" size={15} color={colors.gold} /><Text style={styles.rankText}>Your rank · #{account.rank}</Text></View>}
         </View>
 
-        <Pressable style={styles.rankingButton} onPress={onOpenRanking}>
-          <View style={styles.rankingIcon}><Feather name="award" size={19} color={colors.primary} /></View>
-          <View style={styles.rankingCopy}><Text style={styles.rankingTitle}>Public leaderboard</Text><Text style={styles.rankingSubtitle}>See how travelers rank across Gantabyaa</Text></View>
-          <Feather name="chevron-right" size={20} color={colors.textMuted} />
-        </Pressable>
+        {leaderboardVisible && (
+          <Pressable style={styles.rankingButton} onPress={onOpenRanking}>
+            <View style={styles.rankingIcon}><Feather name="award" size={19} color={colors.primary} /></View>
+            <View style={styles.rankingCopy}><Text style={styles.rankingTitle}>Public leaderboard</Text><Text style={styles.rankingSubtitle}>See how travelers rank across Gantabyaa</Text></View>
+            <Feather name="chevron-right" size={20} color={colors.textMuted} />
+          </Pressable>
+        )}
 
         {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => loadPoints()}><Text style={styles.retry}>Retry</Text></Pressable></View>}
 

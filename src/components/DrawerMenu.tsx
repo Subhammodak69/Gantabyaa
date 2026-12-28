@@ -10,7 +10,7 @@ import {
 import { ScrollView } from './ScrollView';
 import { useColors } from '../theme/theme';
 import { NavScreen } from '../types';
-import { openWhatsAppChat } from '../api/tourApi';
+import { fetchPublicLeaderboardConfiguration, openWhatsAppChat } from '../api/tourApi';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const DRAWER_WIDTH = Math.min(SCREEN_WIDTH * 0.72, 250);
@@ -32,6 +32,13 @@ export const DrawerMenu: React.FC<DrawerMenuProps> = ({
 }) => {
   const COLORS = useColors();
   const styles = makeStyles(COLORS);
+  const [leaderboardVisible, setLeaderboardVisible] = React.useState(false);
+
+  useEffect(() => {
+    fetchPublicLeaderboardConfiguration()
+      .then((configuration) => setLeaderboardVisible(configuration?.is_visible === true))
+      .catch(() => setLeaderboardVisible(false));
+  }, []);
 
   // Animation values (Left to Right)
   const translateX = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
@@ -168,14 +175,16 @@ export const DrawerMenu: React.FC<DrawerMenuProps> = ({
 
           <Text style={styles.sectionHeader}>SERVICES & TOOLS</Text>
 
-          <Pressable
-            style={styles.menuItem}
-            onPress={() => handleNav('ranking')}
-          >
-            <Text style={styles.menuIcon}>🏆</Text>
-            <Text style={styles.menuLabel}>Public leaderboard</Text>
-            <Text style={styles.menuArrow}>›</Text>
-          </Pressable>
+          {leaderboardVisible && (
+            <Pressable
+              style={styles.menuItem}
+              onPress={() => handleNav('ranking')}
+            >
+              <Text style={styles.menuIcon}>🏆</Text>
+              <Text style={styles.menuLabel}>Public leaderboard</Text>
+              <Text style={styles.menuArrow}>›</Text>
+            </Pressable>
+          )}
 
           <Pressable
             style={styles.menuItem}
