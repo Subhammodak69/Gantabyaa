@@ -467,12 +467,11 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
   },
   horizontalImage: {
     width: 110,
-    height: '100%',
-    minHeight: 115,
+    height: 132,
   },
   horizontalImageContainer: {
     width: 110,
-    minHeight: 115,
+    height: 132,
     position: 'relative',
     overflow: 'hidden',
   },

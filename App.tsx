@@ -724,6 +724,7 @@ function AppInner() {
             initialTour={selectedTourSummary}
             onBack={goBack}
             onNavigate={navigateWithAuth}
+            onSelectTour={handleSelectTour}
             onStartEnquiry={handleStartEnquiry}
             isSaved={savedTours.includes(selectedTourSlug)}
             onToggleSave={() => toggleSaveTour(selectedTourSlug)}

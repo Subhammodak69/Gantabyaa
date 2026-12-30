@@ -14,13 +14,16 @@ import {
 import { ScrollView } from '../components/ScrollView';
 import { useColors } from '../theme/theme';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import Video from 'react-native-video';
 import { TourPackageDetail, TourPackageSummary, SeasonVariant, NavScreen } from '../types';
-import { fetchTourDetail, fetchTourVariant, fetchRulesRegulations, getTourWebUrl, submitReviewApi, updateReviewApi, fetchPackageReviews, fetchReviewEligibility } from '../api/tourApi';
+import { fetchRecommendedTourPackages, fetchTourDetail, fetchTourVariant, fetchRulesRegulations, getTourWebUrl, submitReviewApi, updateReviewApi, fetchPackageReviews, fetchReviewEligibility } from '../api/tourApi';
 import { RuleRegulation } from '../api/types';
 import { TourDetailSkeleton } from '../components/Skeleton';
 import { MediaViewer, MediaSelection } from '../components/MediaViewer';
 import { EnquiryModal } from '../components/EnquiryModal';
+import { TourCard } from '../components/TourCard';
+import { trackVisitorEvent } from '../api/visitors';
 import { showApiError } from '../utils/toast';
 
 interface TourDetailScreenProps {
@@ -28,6 +31,7 @@ interface TourDetailScreenProps {
   initialTour?: TourPackageSummary | null;
   onBack: () => void;
   onNavigate: (screen: NavScreen) => void;
+  onSelectTour: (tour: TourPackageSummary) => void;
   onStartEnquiry: (details: {
     tourSlug: string;
     tourTitle: string;
@@ -66,6 +70,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
   initialTour,
   onBack,
   onNavigate,
+  onSelectTour,
   onStartEnquiry,
   isSaved = false,
   onToggleSave,
@@ -102,6 +107,11 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
   const [rulesRegulations, setRulesRegulations] = useState<RuleRegulation[]>([]);
   const [rulesLoading, setRulesLoading] = useState(false);
   const [rulesError, setRulesError] = useState('');
+  const [recommendedTours, setRecommendedTours] = useState<TourPackageSummary[]>([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
+  const [recommendationsError, setRecommendationsError] = useState('');
+  const [recommendationsRetry, setRecommendationsRetry] = useState(0);
+  const recommendationSlug = tour?.slug || '';
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -128,6 +138,42 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
   }, [slug, initialTour]);
 
   useEffect(() => { loadDetail(); }, [loadDetail]);
+
+  useEffect(() => {
+    if (!tour?.id) return;
+    const packageSlug = tour.slug || slug;
+    trackVisitorEvent('tour_package_view', `/${packageSlug}/`, {
+      package_id: tour.id,
+      slug: packageSlug,
+    });
+  }, [slug, tour?.id, tour?.slug]);
+
+  useEffect(() => {
+    if (!recommendationSlug) return;
+
+    let active = true;
+    setRecommendationsLoading(true);
+    setRecommendationsError('');
+    fetchRecommendedTourPackages(recommendationSlug, 6)
+      .then(items => {
+        if (active) {
+          setRecommendedTours(items.filter(item => item.slug !== recommendationSlug));
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setRecommendedTours([]);
+          setRecommendationsError(
+            error instanceof Error ? error.message : 'Could not load suggested tours.'
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setRecommendationsLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [recommendationSlug, recommendationsRetry]);
 
   const loadRulesRegulations = useCallback(async () => {
     if (!tour?.type) return;
@@ -365,7 +411,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
           {/* Floating Actions */}
           <View style={styles.topActions}>
             <Pressable onPress={onBack} style={styles.circleBtn} hitSlop={10}>
-              <Text style={styles.backIcon}>←</Text>
+              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
             </Pressable>
 
             <View style={styles.topRightBtns}>
@@ -379,16 +425,36 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                   style={styles.circleBtn}
                   hitSlop={10}
                 >
-                  <Text style={styles.videoPreviewIcon}>{heroVideoPlaying ? 'Ⅱ' : '▶'}</Text>
+                  <Ionicons
+                    name={heroVideoPlaying ? 'pause' : 'play'}
+                    size={18}
+                    color="#FFFFFF"
+                  />
                 </Pressable>
               )}
-              <Pressable onPress={handleShare} style={styles.circleBtn} hitSlop={10}>
-                <Text style={styles.shareIcon}>📤</Text>
+              <Pressable
+                onPress={handleShare}
+                style={styles.circleBtn}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Share this tour"
+              >
+                <Ionicons name="share-outline" size={19} color="#FFFFFF" />
               </Pressable>
 
               {onToggleSave && (
-                <Pressable onPress={onToggleSave} style={styles.circleBtn} hitSlop={10}>
-                  <Text style={styles.favIcon}>{isSaved ? '❤️' : '🤍'}</Text>
+                <Pressable
+                  onPress={onToggleSave}
+                  style={styles.circleBtn}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={isSaved ? 'Remove from wishlist' : 'Save tour'}
+                >
+                  <Ionicons
+                    name={isSaved ? 'heart' : 'heart-outline'}
+                    size={19}
+                    color={isSaved ? '#FF5B6E' : '#FFFFFF'}
+                  />
                 </Pressable>
               )}
             </View>
@@ -866,6 +932,50 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
           ))}
         </View>
 
+        {(recommendationsLoading || recommendationsError || recommendedTours.length > 0) && (
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Recommended for you</Text>
+            <Text style={styles.sectionSubtitle}>
+              Suggestions based on the tours and destinations you have explored.
+            </Text>
+
+            {recommendationsLoading ? (
+              <View style={styles.rulesLoading} accessibilityRole="progressbar">
+                <ActivityIndicator color={COLORS.primary} size="small" />
+                <Text style={styles.rulesMessage}>Finding tours you may like...</Text>
+              </View>
+            ) : recommendationsError ? (
+              <View>
+                <Text style={styles.rulesError}>{recommendationsError}</Text>
+                <Pressable
+                  onPress={() => setRecommendationsRetry(attempt => attempt + 1)}
+                  style={styles.rulesRetry}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.rulesRetryText}>Try again</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                nestedScrollEnabled
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingRight: 16 }}
+              >
+                {recommendedTours.map(recommendedTour => (
+                  <View key={recommendedTour.id || recommendedTour.slug} style={{ width: 310, marginRight: 12 }}>
+                    <TourCard
+                      tour={recommendedTour}
+                      layout="horizontal"
+                      onPress={() => onSelectTour(recommendedTour)}
+                    />
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+        )}
+
         <View style={styles.bottomSpacer} />
       </ScrollView>
 
@@ -1222,22 +1332,6 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  backIcon: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  shareIcon: {
-    fontSize: 16,
-  },
-  favIcon: {
-    fontSize: 16,
-  },
-  videoPreviewIcon: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '900',
   },
   heroBottomContent: {
     position: 'absolute',

@@ -13,6 +13,7 @@ import {
   Review,
 } from '../types';
 import CONTACTS from '../config/contacts.json';
+import { getTrackedVisitorId } from './visitors';
 
 export const OFFICIAL_WHATSAPP = CONTACTS.whatsapp[0]?.number || '';
 
@@ -208,6 +209,28 @@ export async function fetchTourPackages(
   });
   const r = await request<ApiEnvelope<any[]>>(`/api/v1/tour-packages?${params.toString()}`);
   return (Array.isArray(r.data) ? r.data : []).map(formatSummary);
+}
+
+export async function fetchRecommendedTourPackages(
+  currentSlug: string,
+  limit = 6
+): Promise<TourPackageSummary[]> {
+  const params = new URLSearchParams({
+    current_slug: currentSlug,
+    limit: String(limit),
+  });
+  const visitorId = await getTrackedVisitorId();
+  if (visitorId && UUID_PATTERN.test(visitorId)) {
+    params.set('visitor_id', visitorId);
+  }
+
+  const response = await request<ApiEnvelope<any[]>>(
+    `/api/v1/tour-packages/recommendations?${params.toString()}`
+  );
+  if (!Array.isArray(response.data)) {
+    throw new Error('The tour recommendations response was invalid.');
+  }
+  return response.data.map(formatSummary);
 }
 
 export async function fetchDestinations(
