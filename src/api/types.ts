@@ -65,6 +65,7 @@ export interface DestinationRecord {
   country: string;
   description: string;
   image_url: string;
+  image_alt?: string | null;
   is_domestic: boolean;
   is_featured: boolean;
 }
@@ -315,6 +316,7 @@ export interface NotificationRecord {
   title: string;
   message: string;
   image_url?: string | null;
+  image_alt?: string | null;
   action_url?: string | null;
   data?: Record<string, any> | null;
   is_read?: boolean;

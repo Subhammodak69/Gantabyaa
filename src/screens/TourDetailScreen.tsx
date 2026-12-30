@@ -342,6 +342,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
               source={{ uri: activeSeason.cover_image.trim() }}
               style={styles.heroImage}
               resizeMode="cover"
+              accessibilityLabel={activeSeason.image_alt || tour.image_alt || tour.title}
             />
           ) : null}
           {heroVideo && heroVideoPlaying && (
@@ -355,6 +356,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                 paused={false}
                 playInBackground={false}
                 playWhenInactive={false}
+                accessibilityLabel={activeSeason.video_alt || tour.video_alt || tour.title}
               />
             </View>
           )}
@@ -567,7 +569,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                       });
                     }}
                   >
-                    <Image source={{uri: media.url}} style={styles.galleryImage} accessibilityLabel={media.alt || 'Tour gallery image'} />
+                    <Image source={{uri: media.url}} style={styles.galleryImage} accessibilityLabel={media.alt || tour.title} />
                   </Pressable>
                 )
               ) : null)}
@@ -839,7 +841,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                       setSelectedMediaIndex(mediaList.findIndex(item => item.uri === media.url));
                       setSelectedMedia({uri: media.url as string, type: 'image', title: media.alt || 'Review photo'});
                     }}>
-                      <Image source={{uri: media.url}} style={styles.reviewGalleryImage} />
+                      <Image source={{uri: media.url}} style={styles.reviewGalleryImage} accessibilityLabel={media.alt || 'Review photo'} />
                     </Pressable>
                   ) : media.url ? (
                     <Pressable key={media.id || index} onPress={() => {

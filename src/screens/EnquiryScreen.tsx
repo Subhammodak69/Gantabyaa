@@ -588,7 +588,7 @@ export const EnquiryScreen: React.FC<EnquiryScreenProps> = ({
                       }}
                     >
                       {image ? (
-                        <Image source={{ uri: image }} style={styles.packageOptionImage} />
+                        <Image source={{ uri: image }} style={styles.packageOptionImage} accessibilityLabel={item.image_alt || item.title || 'Tour package'} />
                       ) : (
                         <View style={styles.packageImagePlaceholder}>
                           <Feather name="map" size={24} color={COLORS.textMuted} />
@@ -692,7 +692,7 @@ export const EnquiryScreen: React.FC<EnquiryScreenProps> = ({
                       }}
                     >
                       {item.image_url ? (
-                        <Image source={{ uri: item.image_url }} style={styles.packageOptionImage} />
+                        <Image source={{ uri: item.image_url }} style={styles.packageOptionImage} accessibilityLabel={item.image_alt || item.name} />
                       ) : (
                         <View style={styles.packageImagePlaceholder}>
                           <Feather name="map-pin" size={24} color={COLORS.textMuted} />

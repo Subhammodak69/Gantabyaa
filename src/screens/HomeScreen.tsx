@@ -39,9 +39,10 @@ const ConfiguredImageTextMedia: React.FC<{
   image?: string;
   video?: string;
   imageAlt?: string;
+  videoAlt?: string;
   imageLabel?: string;
   styles: ReturnType<typeof makeStyles>;
-}> = ({image, video, imageAlt, imageLabel, styles}) => {
+}> = ({image, video, imageAlt, videoAlt, imageLabel, styles}) => {
   const [videoFailed, setVideoFailed] = React.useState(false);
 
   React.useEffect(() => {
@@ -68,6 +69,7 @@ const ConfiguredImageTextMedia: React.FC<{
           paused={false}
           playInBackground={false}
           playWhenInactive={false}
+          accessibilityLabel={videoAlt}
           onError={() => setVideoFailed(true)}
         />
       ) : null}
@@ -155,7 +157,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       const highlightIndex = highlight ? heading.indexOf(highlight) : -1;
       return (
         <View style={styles.heroSection}>
-          {props.image ? <Image source={{uri: String(props.image)}} style={[styles.heroImage, {opacity: (Number(props.imageOpacity) || 55) / 100}]} /> : null}
+          {props.image ? <Image source={{uri: String(props.image)}} style={[styles.heroImage, {opacity: (Number(props.imageOpacity) || 55) / 100}]} accessibilityLabel={props.imageAlt ? String(props.imageAlt) : undefined} /> : null}
           <View style={styles.heroOverlay} />
           <View style={styles.heroContent}>
             {props.eyebrow ? <View style={styles.sinceBadge}><Text style={styles.sinceBadgeText}>{String(props.eyebrow).toUpperCase()}</Text></View> : null}
@@ -204,7 +206,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.destinationScroll}>
             {destinations.slice(0, itemCount).map(destination => (
               <Pressable key={destination.id} style={styles.destinationCard} onPress={() => onSelectDestination(destination)}>
-                {destination.image_url ? <Image source={{uri: destination.image_url}} style={styles.destinationImage} /> : <View style={[styles.destinationImage, styles.destinationImageFallback]} />}
+                {destination.image_url ? <Image source={{uri: destination.image_url}} style={styles.destinationImage} accessibilityLabel={destination.image_alt || destination.name} /> : <View style={[styles.destinationImage, styles.destinationImageFallback]} />}
                 <View style={styles.destinationOverlay} />
                 <View style={styles.destinationContent}>
                   <Text style={styles.destinationCount}>{destination.country || (destination.is_domestic ? 'DOMESTIC' : 'INTERNATIONAL')}</Text>
@@ -321,6 +323,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             image={props.image ? String(props.image) : undefined}
             video={props.video ? String(props.video) : undefined}
             imageAlt={props.imageAlt ? String(props.imageAlt) : undefined}
+            videoAlt={props.videoAlt ? String(props.videoAlt) : undefined}
             imageLabel={props.imageLabel ? String(props.imageLabel) : undefined}
             styles={styles}
           />
@@ -500,7 +503,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 onPress={() => onSelectDestination(destination)}
               >
                 {destination.image_url ? (
-                  <Image source={{uri: destination.image_url}} style={styles.destinationImage} />
+                  <Image source={{uri: destination.image_url}} style={styles.destinationImage} accessibilityLabel={destination.image_alt || destination.name} />
                 ) : (
                   <View style={[styles.destinationImage, styles.destinationImageFallback]} />
                 )}

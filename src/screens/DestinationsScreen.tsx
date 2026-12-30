@@ -57,7 +57,7 @@ export const DestinationsScreen: React.FC<DestinationsScreenProps> = ({
         )}
         renderItem={({ item }) => (
           <Pressable style={styles.card} onPress={() => onSelectDestination(item)}>
-            {item.image_url ? <Image source={{ uri: item.image_url }} style={styles.image} /> : <View style={[styles.image, styles.imageFallback]} />}
+            {item.image_url ? <Image source={{ uri: item.image_url }} style={styles.image} accessibilityLabel={item.image_alt || item.name} /> : <View style={[styles.image, styles.imageFallback]} />}
             <View style={styles.imageShade} />
             <View style={styles.cardCopy}>
               <Text style={styles.country} numberOfLines={1}>{item.country || (item.is_domestic ? 'INDIA' : 'INTERNATIONAL')}</Text>

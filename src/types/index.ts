@@ -43,7 +43,9 @@ export interface SeasonVariant {
   season_type: string;
   season_name: string;
   cover_image: string;
+  image_alt?: string;
   banner_video?: string;
+  video_alt?: string;
   valid_from: string;
   valid_to: string;
   duration: string;
@@ -96,6 +98,8 @@ export interface TourPackageSummary {
   duration_nights: number;
   duration: string;
   banner_video?: string;
+  image_alt?: string;
+  video_alt?: string;
   season_name?: string;
   variant_count: number;
   cover_image?: string;
@@ -117,6 +121,8 @@ export interface TourPackageDetail {
   updated_at: string;
   banner_video?: string;
   cover_image?: string;
+  image_alt?: string;
+  video_alt?: string;
   reviews: Review[];
   seasons: SeasonVariant[];
   is_wishlist?: boolean;

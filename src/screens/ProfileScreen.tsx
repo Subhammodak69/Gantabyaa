@@ -87,7 +87,7 @@ export const ProfileScreen: React.FC<Props> = ({
               source={{ uri: user.profile_pic }}
               style={styles.avatarImage}
               resizeMode="cover"
-              accessibilityLabel="Profile picture"
+              accessibilityLabel={displayName}
             />
           ) : (
             <Feather name="user" size={28} color={COLORS.primary} />

@@ -47,6 +47,7 @@ export const TourCard: React.FC<TourCardProps> = ({
               source={{ uri: coverImage }}
               style={styles.horizontalImage}
               resizeMode="cover"
+              accessibilityLabel={tour.image_alt || tour.title}
             />
           ) : null}
           {previewing && tour.banner_video ? (
@@ -59,6 +60,7 @@ export const TourCard: React.FC<TourCardProps> = ({
               paused={false}
               playInBackground={false}
               playWhenInactive={false}
+              accessibilityLabel={tour.video_alt || tour.title}
             />
           ) : null}
           {tour.banner_video && (
@@ -124,6 +126,7 @@ export const TourCard: React.FC<TourCardProps> = ({
             source={{ uri: coverImage }}
             style={styles.image}
             resizeMode="cover"
+            accessibilityLabel={tour.image_alt || tour.title}
           />
         ) : null}
         {previewing && tour.banner_video && (
@@ -135,6 +138,7 @@ export const TourCard: React.FC<TourCardProps> = ({
             muted
             paused={false}
             playInBackground={false}
+            accessibilityLabel={tour.video_alt || tour.title}
             playWhenInactive={false}
           />
         )}

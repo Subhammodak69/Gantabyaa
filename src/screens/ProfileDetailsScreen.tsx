@@ -145,7 +145,7 @@ export const ProfileDetailsScreen: React.FC<Props> = ({ user, onNavigate, onLogo
               source={{ uri: user.profile_pic }}
               style={styles.avatarImage}
               resizeMode="cover"
-              accessibilityLabel="Profile picture"
+              accessibilityLabel={displayName}
             />
           ) : (
             <Text style={styles.avatarInitial}>{displayName.charAt(0).toUpperCase()}</Text>

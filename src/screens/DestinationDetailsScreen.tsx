@@ -62,7 +62,7 @@ export const DestinationDetailsScreen: React.FC<DestinationDetailsScreenProps> =
         refreshControl={<RefreshControl refreshing={loading} onRefresh={loadRelated} colors={[colors.primary]} />}
       >
       <View style={styles.hero}>
-        {destination.image_url ? <Image source={{ uri: destination.image_url }} style={styles.heroImage} /> : null}
+        {destination.image_url ? <Image source={{ uri: destination.image_url }} style={styles.heroImage} accessibilityLabel={destination.image_alt || destination.name} /> : null}
         <View style={styles.heroShade} />
         <View style={styles.heroCopy}>
           <Text style={styles.country}>{destination.country || (destination.is_domestic ? 'INDIA' : 'INTERNATIONAL')}</Text>
