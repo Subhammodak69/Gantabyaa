@@ -148,7 +148,7 @@ export const RankingScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           >
             <View style={[styles.rankBadge, customer.rank <= 3 && styles.topRank]}><Text style={[styles.rankText, customer.rank <= 3 && styles.topRankText]}>{customer.rank}</Text></View>
             {customer.customer_profile_picture
-              ? <Image source={{ uri: customer.customer_profile_picture }} style={styles.avatar} />
+              ? <Image source={{ uri: customer.customer_profile_picture }} style={styles.avatar} accessibilityLabel={customer.customer_name || 'Traveler'} />
               : <View style={[styles.avatar, styles.avatarFallback]}><Text style={styles.initial}>{customer.customer_name?.charAt(0)?.toUpperCase() || '?'}</Text></View>}
             <View style={styles.customerCopy}><Text style={styles.name} numberOfLines={1}>{customer.customer_name || 'Traveler'}{Number(customer.rank) === myRank ? ' · YOU' : ''}</Text><Text style={styles.joined}>Traveler since {formatDate(customer.customer_joined_at)}</Text></View>
             <View style={styles.points}><Text style={styles.pointsValue}>{Number(customer.point_balance).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Text><Text style={styles.pointsLabel}>POINTS</Text></View>

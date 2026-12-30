@@ -822,7 +822,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
             <View key={rev.id} style={styles.reviewItem}>
               <View style={styles.reviewTopRow}>
                 <View style={styles.reviewerIdentity}>
-                  {rev.reviewer_pic ? <Image source={{uri: rev.reviewer_pic}} style={styles.reviewerPic} /> : null}
+                  {rev.reviewer_pic ? <Image source={{uri: rev.reviewer_pic}} style={styles.reviewerPic} accessibilityLabel={rev.name || rev.reviewer_by || 'Reviewer'} /> : null}
                   <Text style={styles.reviewerName}>{rev.name || rev.reviewer_by}</Text>
                 </View>
                 <Text style={styles.reviewStars}>{'★'.repeat(rev.rating)}</Text>
