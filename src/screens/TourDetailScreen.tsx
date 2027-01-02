@@ -65,6 +65,50 @@ const formatDepartureDate = (val?: string) => {
   }
 };
 
+const OCCUPANCY_PRICE_COLUMNS = [
+  'Double/Twin/Triple sharing',
+  'Single supplement',
+  'Child with bed',
+  'Child without bed',
+];
+
+const normalizeOccupancyType = (value?: string) => {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (['double/twin/triple sharing', 'double sharing', 'twin sharing', 'triple sharing'].includes(normalized)) {
+    return OCCUPANCY_PRICE_COLUMNS[0];
+  }
+  return OCCUPANCY_PRICE_COLUMNS.find(category => category.toLowerCase() === normalized) || '';
+};
+
+const formatTableAmount = (value: unknown) => {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) return '';
+  return amount.toLocaleString('en-US', {useGrouping: false, maximumFractionDigits: 2});
+};
+
+const formatMixedPrice = (row: SeasonVariant['person_pricing'][number] | undefined, field: 'list_price' | 'selling_price') => {
+  if (!row) return '';
+  const inr = formatTableAmount(row[field]);
+  const usd = formatTableAmount(row[`${field}_usd`]);
+  return [
+    inr ? `INR ${inr}` : '',
+    usd ? `$${usd}` : '',
+  ].filter(Boolean).join(' + ');
+};
+
+const costingPeriod = (season: SeasonVariant) => {
+  const seasonName = String(season.season_name || '').trim();
+  if (seasonName) return seasonName;
+  const validFrom = String(season.valid_from || '').slice(0, 10);
+  if (validFrom) {
+    const date = new Date(`${validFrom}T00:00:00`);
+    if (Number.isFinite(date.getTime())) {
+      return new Intl.DateTimeFormat('en', {month: 'long'}).format(date);
+    }
+  }
+  return String(season.name || '').trim();
+};
+
 export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
   slug,
   initialTour,
@@ -377,6 +421,11 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
   const priceFormatted = activeSeason.price
     ? `₹${Number(activeSeason.price).toLocaleString('en-IN')}`
     : 'Call for Price';
+  const occupancyPricing = OCCUPANCY_PRICE_COLUMNS.map(category => ({
+    category,
+    row: activeSeason.person_pricing?.find(item => normalizeOccupancyType(item.occupancy_type) === category),
+  }));
+  const costingPeriodLabel = costingPeriod(activeSeason);
 
   return (
     <View style={styles.container}>
@@ -508,6 +557,40 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
             ) : null}
           </View>
         </View>
+
+        {occupancyPricing.some(item => item.row) ? (
+          <View style={styles.sectionCard}>
+            <Text style={styles.priceTableSectionTitle}>PACKAGE COST</Text>
+            <Text style={styles.priceTableCaption}>
+              {costingPeriodLabel ? `COSTING FOR ${costingPeriodLabel.toUpperCase()}:` : 'COSTING'}
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.priceTable}>
+                {occupancyPricing.map(({category, row}) => {
+                  const sellingPrice = formatMixedPrice(row, 'selling_price');
+                  const listPrice = formatMixedPrice(row, 'list_price');
+                  const discounted = Boolean(
+                    row &&
+                    (row.list_price > row.selling_price || row.list_price_usd > row.selling_price_usd),
+                  );
+                  return (
+                    <View key={category} style={styles.priceTableColumn}>
+                      <View style={styles.priceTableHeaderCell}>
+                        <Text style={styles.priceTableHeaderText}>{category.toUpperCase()}</Text>
+                      </View>
+                      <View style={styles.priceTableValueCell}>
+                        {listPrice && discounted ? (
+                          <Text style={styles.priceTableListPrice}>{listPrice}</Text>
+                        ) : null}
+                        <Text style={styles.priceTableValueText}>{sellingPrice || 'Price on request'}</Text>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </View>
+        ) : null}
 
         {/* Tour Overview / Description */}
         <View style={styles.sectionCard}>
@@ -1411,6 +1494,67 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
+  },
+  priceTableSectionTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: COLORS.textSecondary,
+    letterSpacing: 0.6,
+  },
+  priceTableCaption: {
+    marginTop: 12,
+    marginBottom: 14,
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  priceTable: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderColor: COLORS.borderDark,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  priceTableColumn: {
+    width: 170,
+    borderRightWidth: 1,
+    borderRightColor: COLORS.borderDark,
+  },
+  priceTableHeaderCell: {
+    minHeight: 58,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.borderDark,
+  },
+  priceTableHeaderText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: COLORS.text,
+    textAlign: 'center',
+    lineHeight: 15,
+  },
+  priceTableValueCell: {
+    minHeight: 42,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  priceTableListPrice: {
+    marginBottom: 3,
+    fontSize: 10,
+    color: COLORS.textMuted,
+    textDecorationLine: 'line-through',
+    textAlign: 'center',
+  },
+  priceTableValueText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.text,
+    textAlign: 'center',
   },
   priceBarLabel: {
     fontSize: 10,

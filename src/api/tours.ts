@@ -11,6 +11,7 @@ import {
   TourPackageDetail,
   TourPackageSummary,
   Review,
+  PersonPricing,
 } from '../types';
 import CONTACTS from '../config/contacts.json';
 import { getTrackedVisitorId } from './visitors';
@@ -87,6 +88,29 @@ function formatVariant(v: any, i = 0): SeasonVariant {
   const durationNights = durationValue([v.duration_nights, v.duration_night, v.travel_duration_night], durationSource, 'N')
     || routeNights
     || Math.max(itinerary.length - 1, 0);
+  const personPricing: PersonPricing[] = listValue(v.person_pricing)
+    .map((row: any) => ({
+      persons: Number(row?.persons) || 1,
+      occupancy_type: textValue(row?.occupancy_type) || 'Double/Twin/Triple sharing',
+      list_price: Number(row?.list_price) || 0,
+      selling_price: Number(row?.selling_price) || 0,
+      list_price_usd: Number(row?.list_price_usd) || 0,
+      selling_price_usd: Number(row?.selling_price_usd) || 0,
+    }))
+    .filter(row => row.list_price > 0 || row.selling_price > 0 || row.list_price_usd > 0 || row.selling_price_usd > 0);
+  const resolvedPrice = Number(price || 0);
+  const resolvedListPrice = Number(v.list_price ?? 0) || 0;
+  const resolvedSellingPrice = Number(v.selling_price ?? resolvedPrice) || 0;
+  if (personPricing.length === 0 && resolvedSellingPrice > 0) {
+    personPricing.push({
+      persons: 1,
+      occupancy_type: textValue(v.occupancy_type) || 'Double/Twin/Triple sharing',
+      list_price: resolvedListPrice,
+      selling_price: resolvedSellingPrice,
+      list_price_usd: 0,
+      selling_price_usd: 0,
+    });
+  }
   return {
     id: realId || `variant-${i}`,
     key: variantSlug,
@@ -105,7 +129,12 @@ function formatVariant(v: any, i = 0): SeasonVariant {
     duration: textValue(durationSource) || `${durationNights}N | ${durationDays}D`,
     duration_days: durationDays,
     duration_nights: durationNights,
-    price: Number(price || 0),
+    price: resolvedSellingPrice,
+    occupancy_type: textValue(v.occupancy_type) || 'Twin sharing',
+    pricing_basis: textValue(v.pricing_basis) || 'Per person',
+    list_price: resolvedListPrice,
+    selling_price: resolvedSellingPrice,
+    person_pricing: personPricing,
     currency: 'INR',
     starting_price: Number(price || 0),
     seats: Number(v.available_seats ?? v.seats ?? 0),

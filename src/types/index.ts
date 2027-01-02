@@ -10,6 +10,15 @@ export interface Highlight {
   image: string;
 }
 
+export interface PersonPricing {
+  persons: number;
+  occupancy_type: string;
+  list_price: number;
+  selling_price: number;
+  list_price_usd: number;
+  selling_price_usd: number;
+}
+
 export interface DepartureDate {
   id: string;
   date: string;
@@ -54,6 +63,11 @@ export interface SeasonVariant {
   duration_days: number;
   duration_nights: number;
   price: number;
+  occupancy_type?: string;
+  pricing_basis?: string;
+  list_price: number;
+  selling_price: number;
+  person_pricing: PersonPricing[];
   currency: string;
   starting_price: number;
   seats: number;
