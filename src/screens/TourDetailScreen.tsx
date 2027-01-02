@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   Image,
+  Linking,
   Pressable,
   Share,
   RefreshControl,
@@ -52,17 +53,47 @@ interface TourDetailScreenProps {
 const formatDepartureDate = (val?: string) => {
   if (!val) return 'N/A';
   try {
-    const d = new Date(val);
+    const d = new Date(`${val.slice(0, 10)}T00:00:00`);
     if (isNaN(d.getTime())) return val;
     return d.toLocaleDateString('en-IN', {
-      weekday: 'short',
-      year: 'numeric',
-      month: 'short',
       day: 'numeric',
+      month: 'short',
+      year: 'numeric',
     });
   } catch {
     return val;
   }
+};
+
+const formatCurrency = (value: unknown, currency = 'INR') => {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) return '';
+  const normalizedCurrency = currency.toUpperCase();
+  const currencyCode = /^[A-Z]{3}$/.test(normalizedCurrency) ? normalizedCurrency : 'INR';
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: currencyCode,
+    maximumFractionDigits: 0,
+  }).format(amount);
+};
+
+const availabilityLabel = (value?: string) => {
+  const normalized = String(value || '').trim().toUpperCase();
+  if (normalized === 'SOLD_OUT' || normalized === 'SOLD OUT') return 'Sold out';
+  if (normalized === 'FEW_SEATS' || normalized === 'FEW SEATS') return 'Few seats left';
+  return 'Available for Booking';
+};
+
+const concisePricingExclusions = (exclusions: string[] = []) => {
+  const source = exclusions.filter(Boolean).join(' ').toLowerCase();
+  const isLandPackage = /\bland package\b|\bland tour programm?e\b/.test(source);
+  const excludesRailFare = /\b(?:train|railway|rail)\s+fare\b/.test(source);
+  const excludesAirFare = /\bair\s?fare\b/.test(source);
+  const excludesGst = /\bgst\b/.test(source);
+
+  return isLandPackage && excludesRailFare && excludesAirFare && excludesGst
+    ? 'Land package only. Train fare, airfare and GST extra.'
+    : '';
 };
 
 const OCCUPANCY_PRICE_COLUMNS = [
@@ -71,6 +102,8 @@ const OCCUPANCY_PRICE_COLUMNS = [
   'Child with bed',
   'Child without bed',
 ];
+const DEPARTURES_PREVIEW_COUNT = 6;
+const PLACEHOLDER_HIGHLIGHT_TEXT = /^(good|great|excellent|nice|okay|ok|highlight|tour highlight|n\/a|na|tbd|test)$/i;
 
 const normalizeOccupancyType = (value?: string) => {
   const normalized = String(value || '').trim().toLowerCase();
@@ -127,6 +160,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
   const [loading, setLoading] = useState(true);
   const [selectedSeasonIndex, setSelectedSeasonIndex] = useState(0);
   const [selectedDate, setSelectedDate] = useState<string>('');
+  const [showAllDates, setShowAllDates] = useState(false);
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({
     '0': true,
     '1': true,
@@ -155,6 +189,7 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
   const [recommendationsLoading, setRecommendationsLoading] = useState(false);
   const [recommendationsError, setRecommendationsError] = useState('');
   const [recommendationsRetry, setRecommendationsRetry] = useState(0);
+  const [expandedFaqs, setExpandedFaqs] = useState<Record<string, boolean>>({});
   const recommendationSlug = tour?.slug || '';
 
   const loadDetail = useCallback(async () => {
@@ -286,8 +321,13 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
 
   const handleSeasonChange = async (index: number) => {
     setSelectedSeasonIndex(index);
+    setShowAllDates(false);
+    setExpandedFaqs({});
+    setDateModalVisible(false);
+    setSelectedDateDetail(null);
     const selected = tour?.seasons?.[index];
     if (!selected || !tour) return;
+    setSelectedDate(selected.dates?.[0]?.departure_date || selected.dates?.[0]?.date || '');
     const variantRecord = selected as SeasonVariant & { slug?: string; variant_slug?: string };
     const variantKey = variantRecord.key || variantRecord.slug || variantRecord.variant_slug || variantRecord.id;
     if (variantKey) {
@@ -339,6 +379,41 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
     } catch {
       // share canceled
     }
+  };
+
+  const handleOpenBrochure = async () => {
+    if (!activeSeason?.brochure_url) return;
+    try {
+      await Linking.openURL(activeSeason.brochure_url);
+    } catch (error) {
+      showApiError(error, 'Could not open the package brochure.');
+    }
+  };
+
+  const openGalleryMedia = (url?: string, alt?: string, mediaType?: string) => {
+    if (!url) return;
+    const gallery = activeSeason?.gallery || [];
+    const mediaList = gallery
+      .filter(item => Boolean(item.url))
+      .map(item => ({
+        uri: item.url as string,
+        type: (item.type === 'video' || /\.(mp4|webm|mov)(?:$|[?#])/i.test(item.url || '') ? 'video' : 'image') as 'image' | 'video',
+        title: item.alt || tour?.title || 'Tour Gallery',
+      }));
+    setSelectedMediaList(mediaList);
+    setSelectedMediaIndex(mediaList.findIndex(item => item.uri === url));
+    setSelectedMedia({
+      uri: url,
+      type: mediaType === 'video' || /\.(mp4|webm|mov)(?:$|[?#])/i.test(url) ? 'video' : 'image',
+      title: alt || tour?.title || 'Tour Gallery',
+    });
+  };
+
+  const openImagePreview = (url: string, title: string) => {
+    const media = {uri: url, type: 'image' as const, title};
+    setSelectedMediaList([media]);
+    setSelectedMediaIndex(0);
+    setSelectedMedia(media);
   };
 
   const handleShareEnquiry = () => {
@@ -418,14 +493,46 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
 
   const isDomestic = tour.type === 'DOMESTIC';
   const heroVideo = activeSeason.banner_video || tour.banner_video;
-  const priceFormatted = activeSeason.price
-    ? `₹${Number(activeSeason.price).toLocaleString('en-IN')}`
-    : 'Call for Price';
+  const startingPersonPrice = activeSeason.person_pricing.find(row => row.selling_price > 0);
+  const activeSellingPrice = startingPersonPrice?.selling_price
+    || activeSeason.selling_price
+    || activeSeason.starting_price
+    || activeSeason.price;
+  const activeListPrice = startingPersonPrice?.list_price || activeSeason.list_price;
+  const priceFormatted = formatCurrency(activeSellingPrice, activeSeason.currency) || 'Call for Price';
+  const listPriceFormatted = formatCurrency(activeListPrice, activeSeason.currency);
+  const pricingExclusionsText = concisePricingExclusions(activeSeason.exclusions)
+    || (activeSeason.exclusions.length ? `Price exclusions: ${activeSeason.exclusions.join(' · ')}` : '');
+  const showHeroDiscount = Boolean(
+    listPriceFormatted && Number(activeListPrice) > Number(activeSellingPrice),
+  );
   const occupancyPricing = OCCUPANCY_PRICE_COLUMNS.map(category => ({
     category,
     row: activeSeason.person_pricing?.find(item => normalizeOccupancyType(item.occupancy_type) === category),
   }));
   const costingPeriodLabel = costingPeriod(activeSeason);
+  const today = new Date();
+  const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const upcomingDepartures = (activeSeason.dates || [])
+    .filter(date => String(date.departure_date || date.date || '').slice(0, 10) >= todayString)
+    .sort((left, right) => String(left.departure_date || left.date).localeCompare(String(right.departure_date || right.date)));
+  const visibleDepartures = showAllDates
+    ? upcomingDepartures
+    : upcomingDepartures.slice(0, DEPARTURES_PREVIEW_COUNT);
+  const highlightRows = (activeSeason.highlights || []).filter(highlight => {
+    const title = String(highlight.title || '').trim();
+    return title && !PLACEHOLDER_HIGHLIGHT_TEXT.test(title);
+  });
+  const routeLabel = (activeSeason.route || [])
+    .map(stop => stop.place)
+    .filter(Boolean)
+    .join(' → ');
+  const quickFacts = [
+    {icon: 'navigate-outline', label: 'Route', value: routeLabel || 'Customized Route'},
+    {icon: 'time-outline', label: 'Duration', value: activeSeason.duration || 'Multi-Day Journey'},
+    {icon: 'checkmark-circle-outline', label: 'Availability', value: availabilityLabel(activeSeason.availability)},
+    {icon: 'pricetag-outline', label: 'Season / Category', value: activeSeason.season_name || tour.type || 'All Seasons'},
+  ] as const;
 
   return (
     <View style={styles.container}>
@@ -524,8 +631,12 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                     isDomestic ? styles.domesticBadgeText : styles.intlBadgeText,
                   ]}
                 >
-                  {tour.type}
+                  {isDomestic ? 'Incredible India' : 'International Tour'}
                 </Text>
+              </View>
+
+              <View style={styles.featuredBadge}>
+                <Text style={styles.featuredBadgeText}>{tour.badge || 'Featured'}</Text>
               </View>
 
               {activeSeason.badge && (
@@ -546,54 +657,184 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
             <Text style={styles.priceBarLabel}>Starting from</Text>
             <Text style={styles.priceBarValue}>
               {priceFormatted}
-              <Text style={styles.priceBarUnit}> / person</Text>
+              {activeSellingPrice > 0 ? <Text style={styles.priceBarUnit}> / person</Text> : null}
             </Text>
+            {showHeroDiscount ? (
+              <Text style={styles.heroListPrice}>{listPriceFormatted}</Text>
+            ) : null}
           </View>
 
           <View style={styles.durationPill}>
-            <Text style={styles.durationPillText}>⏱ {activeSeason.duration}</Text>
+            <Text style={styles.durationPillText}>⏱ {activeSeason.duration || 'Multi-Day Journey'}</Text>
             {activeSeason.seats ? (
               <Text style={styles.seatsText}>🟢 {activeSeason.seats} Seats Left</Text>
             ) : null}
           </View>
         </View>
 
-        {occupancyPricing.some(item => item.row) ? (
+        {pricingExclusionsText ? (
+          <Text style={styles.pricingNote}>{pricingExclusionsText}</Text>
+        ) : null}
+
+        {activeSeason.brochure_url ? (
+          <Pressable onPress={handleOpenBrochure} style={styles.brochureButton}>
+            <Ionicons name="document-text-outline" size={18} color={COLORS.primary} />
+            <Text style={styles.brochureButtonText}>Download PDF Brochure</Text>
+          </Pressable>
+        ) : null}
+
+        {occupancyPricing.some(item => item.row) || upcomingDepartures.length > 0 ? (
           <View style={styles.priceSection}>
-            <Text style={styles.priceTableCaption}>
-              {costingPeriodLabel ? `Costing for ${costingPeriodLabel}` : 'Costing'}
-            </Text>
-            <View style={styles.priceCards}>
-              {occupancyPricing.map(({category, row}) => {
-                const sellingPrice = formatMixedPrice(row, 'selling_price');
-                const listPrice = formatMixedPrice(row, 'list_price');
-                const discounted = Boolean(
-                  row &&
-                  (row.list_price > row.selling_price || row.list_price_usd > row.selling_price_usd),
-                );
-                return (
-                  <View key={category} style={styles.priceCard}>
-                    <View style={styles.priceCardIcon}>
-                      <Ionicons name="pricetag-outline" size={17} color={COLORS.primary} />
-                    </View>
-                    <View style={styles.priceCardContent}>
-                      <Text style={styles.priceCardCategory}>{category}</Text>
-                      {listPrice && discounted ? (
-                        <Text style={styles.priceCardListPrice}>{listPrice}</Text>
-                      ) : null}
-                      <Text style={styles.priceCardValue}>{sellingPrice || 'Price on request'}</Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
+            <Text style={styles.tripPlanHeading}>Plan Your Trip</Text>
+            {occupancyPricing.some(item => item.row) ? (
+              <>
+                <Text style={styles.priceTableCaption}>
+                  {costingPeriodLabel ? `Costing for ${costingPeriodLabel}` : 'Costing'}
+                </Text>
+                <View style={styles.priceCards}>
+                  {occupancyPricing.map(({category, row}) => {
+                    const sellingPrice = formatMixedPrice(row, 'selling_price');
+                    const listPrice = formatMixedPrice(row, 'list_price');
+                    const discounted = Boolean(
+                      row &&
+                      (row.list_price > row.selling_price || row.list_price_usd > row.selling_price_usd),
+                    );
+                    return (
+                      <View key={category} style={styles.priceCard}>
+                        <View style={styles.priceCardIcon}>
+                          <Ionicons name="pricetag-outline" size={20} color={COLORS.primary} />
+                        </View>
+                        <View style={styles.priceCardContent}>
+                          <Text style={styles.priceCardCategory}>{category}</Text>
+                          {listPrice && discounted ? (
+                            <Text style={styles.priceCardListPrice}>{listPrice}</Text>
+                          ) : null}
+                          <Text style={styles.priceCardValue}>{sellingPrice || 'Price on request'}</Text>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              </>
+            ) : null}
+
+            {upcomingDepartures.length > 0 ? (
+              <View style={styles.departuresInPricing}>
+                <Text style={styles.departuresTitle}>Upcoming Departures</Text>
+                <Text style={styles.sectionSubtitle}>
+                  Tap a date to check seat availability and details.
+                </Text>
+                <View style={styles.datesList}>
+                  {visibleDepartures.map((date, index) => {
+                    const dateVal = date.departure_date || date.date || '';
+                    const isSelected = selectedDate === dateVal;
+                    const hasSeats = date.available_seats !== undefined && date.available_seats !== null;
+                    const isSoldOut = hasSeats && Number(date.available_seats) <= 0;
+                    const isFewSeats = hasSeats && Number(date.available_seats) > 0 && Number(date.available_seats) <= 5;
+
+                    return (
+                      <Pressable
+                        key={date.id || index}
+                        onPress={() => {
+                          setSelectedDate(dateVal);
+                          setSelectedDateDetail(date);
+                          setDateModalVisible(true);
+                        }}
+                        style={[
+                          styles.dateRowCard,
+                          isSelected && styles.dateRowCardSelected,
+                        ]}
+                      >
+                        <View style={styles.dateCardLeft}>
+                          <View style={[styles.dateCalIconBox, isSelected && styles.dateCalIconBoxSelected]}>
+                            <Text style={styles.dateCalEmoji}>📅</Text>
+                          </View>
+                          <View style={{flex: 1}}>
+                            <Text style={[styles.dateCardTitle, isSelected && styles.dateCardTitleSelected]}>
+                              {formatDepartureDate(dateVal)}
+                            </Text>
+                            {date.return_date ? (
+                              <Text style={styles.dateCardReturn}>Return: {formatDepartureDate(date.return_date)}</Text>
+                            ) : null}
+                          </View>
+                        </View>
+
+                        <View style={styles.dateCardRight}>
+                          {hasSeats ? (
+                            <View style={[
+                              styles.seatStatusBadge,
+                              isSoldOut ? styles.seatBadgeSoldOut : isFewSeats ? styles.seatBadgeFew : styles.seatBadgeAvailable,
+                            ]}>
+                              <Text style={[
+                                styles.seatStatusText,
+                                isSoldOut ? styles.seatTextSoldOut : isFewSeats ? styles.seatTextFew : styles.seatTextAvailable,
+                              ]}>
+                                {isSoldOut ? 'Sold Out' : isFewSeats ? `${date.available_seats} Left` : `${date.available_seats} Seats`}
+                              </Text>
+                            </View>
+                          ) : (
+                            <View style={styles.checkSeatsBadge}>
+                              <Text style={styles.checkSeatsText}>View seats →</Text>
+                            </View>
+                          )}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                {upcomingDepartures.length > DEPARTURES_PREVIEW_COUNT ? (
+                  <Pressable onPress={() => setShowAllDates(value => !value)} style={styles.showDatesButton}>
+                    <Text style={styles.showDatesText}>
+                      {showAllDates ? 'Show fewer dates' : `Show all ${upcomingDepartures.length} dates`}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
           </View>
         ) : null}
 
-        {/* Tour Overview / Description */}
+        {activeSeason.gallery && activeSeason.gallery.length > 0 && (
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Journey Gallery</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.galleryRow}>
+              {activeSeason.gallery.map((media, index) => media.url ? (
+                media.type === 'video' ? (
+                  <Pressable
+                    key={media.id || index}
+                    style={styles.galleryVideo}
+                    onPress={() => openGalleryMedia(media.url, media.alt, media.type)}
+                  >
+                    <Text style={styles.galleryVideoIcon}>▶</Text>
+                    <Text style={styles.galleryVideoText}>Watch video</Text>
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    key={media.id || index}
+                    onPress={() => openGalleryMedia(media.url, media.alt, media.type)}
+                  >
+                    <Image source={{uri: media.url}} style={styles.galleryImage} accessibilityLabel={media.alt || tour.title} />
+                  </Pressable>
+                )
+              ) : null)}
+            </ScrollView>
+          </View>
+        )}
+
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Overview</Text>
-          <Text style={styles.overviewText}>{tour.description}</Text>
+          <View style={styles.quickFactsGrid}>
+            {quickFacts.map(fact => (
+              <View key={fact.label} style={styles.quickFactItem}>
+                <View style={styles.quickFactIcon}>
+                  <Ionicons name={fact.icon} size={18} color={COLORS.primary} />
+                </View>
+                <View style={styles.quickFactContent}>
+                  <Text style={styles.quickFactLabel}>{fact.label}</Text>
+                  <Text style={styles.quickFactValue} numberOfLines={2}>{fact.value}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
         </View>
 
         {/* Season & Variant Switcher */}
@@ -617,10 +858,11 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                     ]}
                   >
                     <Text style={[styles.seasonChipTitle, isSelected && styles.seasonChipTitleActive]}>
-                      {season.name}
+                      {season.season_name || season.name}
                     </Text>
                     <Text style={[styles.seasonChipPrice, isSelected && styles.seasonChipPriceActive]}>
-                      ₹{Number(season.price).toLocaleString('en-IN')} · {season.duration}
+                      {formatCurrency(season.selling_price || season.starting_price || season.price, season.currency) || 'Price on request'}
+                      {season.duration ? ` · ${season.duration}` : ''}
                     </Text>
                     {season.badge && (
                       <View style={styles.chipMiniBadge}>
@@ -634,7 +876,45 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
           </View>
         )}
 
-        {/* Route Stops / Timeline */}
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Overview</Text>
+          <Text style={styles.overviewText}>
+            {tour.description || 'Experience an unforgettable journey with thoughtfully curated stays, dedicated tour guidance, and seamless transport.'}
+          </Text>
+          {highlightRows.length > 0 ? (
+            <View style={styles.overviewHighlights}>
+              <Text style={styles.highlightsEyebrow}>EXPERIENCE</Text>
+              <Text style={styles.highlightsHeading}>Tour Highlights</Text>
+              <View style={styles.highlightsGrid}>
+                {highlightRows.map((highlight, index) => (
+                  <View key={highlight.id || index} style={styles.highlightItem}>
+                    {highlight.image ? (
+                      <Pressable
+                        onPress={() => openImagePreview(highlight.image, highlight.title)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Preview image for ${highlight.title}`}
+                      >
+                        <Image
+                          source={{uri: highlight.image}}
+                          style={styles.highlightImage}
+                          resizeMode="cover"
+                          accessibilityLabel={highlight.title}
+                        />
+                      </Pressable>
+                    ) : null}
+                    <View style={styles.highlightContent}>
+                      <Text style={styles.highlightTitle}>{highlight.title}</Text>
+                      {highlight.description ? (
+                        <Text style={styles.highlightText}>{highlight.description}</Text>
+                      ) : null}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
+        </View>
+
         {activeSeason.route && activeSeason.route.length > 0 && (
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Tour Route & Night Stays</Text>
@@ -648,159 +928,10 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                     {index < activeSeason.route.length - 1 && <View style={styles.routeLine} />}
                   </View>
                   <View style={styles.routeStepRight}>
-                    <Text style={styles.routePlace}>{stop.place}{(stop as any).nights ? ' · ' + (stop as any).nights + 'N' : ''}</Text>
+                    <Text style={styles.routePlace}>{stop.place}{stop.nights ? ` · ${stop.nights}N` : ''}</Text>
                   </View>
                 </View>
               ))}
-            </View>
-          </View>
-        )}
-
-        {/* Key Highlights */}
-        {activeSeason.highlights && activeSeason.highlights.length > 0 && (
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Tour Highlights</Text>
-            <View style={styles.highlightsGrid}>
-              {activeSeason.highlights.map((h, i) => (
-                <View key={h.id || i} style={styles.highlightItem}>
-                  {h.image ? (
-                    <Image
-                      source={{ uri: h.image }}
-                      style={styles.highlightImage}
-                      resizeMode="cover"
-                      accessibilityLabel={h.title}
-                    />
-                  ) : null}
-                  <View style={styles.highlightContent}>
-                    <Text style={styles.highlightTitle}>{h.title}</Text>
-                    {h.description ? (
-                      <Text style={styles.highlightText}>{h.description}</Text>
-                    ) : null}
-                  </View>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {activeSeason.gallery && activeSeason.gallery.length > 0 && (
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Journey Gallery</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.galleryRow}>
-              {activeSeason.gallery.map((media, index) => media.url ? (
-                media.type === 'video' ? (
-                  <Pressable
-                    key={media.id || index}
-                    style={styles.galleryVideo}
-                    onPress={() => {
-                      const mediaList = (activeSeason?.gallery || []).filter(item => Boolean(item.url)).map(item => ({
-                        uri: item.url as string,
-                        type: (item.type === 'video' || /\.(mp4|webm|mov)(?:$|[?#])/i.test(item.url || '') ? 'video' : 'image') as 'image' | 'video',
-                        title: item.alt || tour?.title || 'Tour Gallery',
-                      }));
-                      setSelectedMediaList(mediaList);
-                      setSelectedMediaIndex(mediaList.findIndex(item => item.uri === media.url));
-                      setSelectedMedia({
-                        uri: media.url as string,
-                        type: 'video',
-                        title: media.alt || `${tour?.title || 'Tour'} video`,
-                      });
-                    }}
-                  >
-                    <Text style={styles.galleryVideoIcon}>▶</Text>
-                    <Text style={styles.galleryVideoText}>Watch video</Text>
-                  </Pressable>
-                ) : (
-                  <Pressable
-                    key={media.id || index}
-                    onPress={() => {
-                      const mediaList = (activeSeason?.gallery || []).filter(item => Boolean(item.url)).map(item => ({
-                        uri: item.url as string,
-                        type: (item.type === 'video' || /\.(mp4|webm|mov)(?:$|[?#])/i.test(item.url || '') ? 'video' : 'image') as 'image' | 'video',
-                        title: item.alt || tour?.title || 'Tour Gallery',
-                      }));
-                      setSelectedMediaList(mediaList);
-                      setSelectedMediaIndex(mediaList.findIndex(item => item.uri === media.url));
-                      setSelectedMedia({
-                        uri: media.url as string,
-                        type: 'image',
-                        title: media.alt || `${tour?.title || 'Tour'} gallery`,
-                      });
-                    }}
-                  >
-                    <Image source={{uri: media.url}} style={styles.galleryImage} accessibilityLabel={media.alt || tour.title} />
-                  </Pressable>
-                )
-              ) : null)}
-            </ScrollView>
-          </View>
-        )}
-
-        {/* Upcoming Departure Dates */}
-        {activeSeason.dates && activeSeason.dates.length > 0 && (
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Upcoming Departures</Text>
-            <Text style={styles.sectionSubtitle}>
-              Tap any date to check seat availability & details:
-            </Text>
-
-            <View style={styles.datesList}>
-              {activeSeason.dates.map((d, i) => {
-                const dateVal = d.departure_date || d.date || '';
-                const isSelected = selectedDate === dateVal || selectedDate === d.date;
-                const hasSeats = d.available_seats !== undefined && d.available_seats !== null;
-                const isSoldOut = hasSeats && (d.available_seats as number) <= 0;
-                const isFewSeats = hasSeats && (d.available_seats as number) > 0 && (d.available_seats as number) <= 5;
-
-                return (
-                  <Pressable
-                    key={d.id || i}
-                    onPress={() => {
-                      setSelectedDate(dateVal);
-                      setSelectedDateDetail(d);
-                      setDateModalVisible(true);
-                    }}
-                    style={[
-                      styles.dateRowCard,
-                      isSelected && styles.dateRowCardSelected,
-                    ]}
-                  >
-                    <View style={styles.dateCardLeft}>
-                      <View style={[styles.dateCalIconBox, isSelected && styles.dateCalIconBoxSelected]}>
-                        <Text style={styles.dateCalEmoji}>📅</Text>
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.dateCardTitle, isSelected && styles.dateCardTitleSelected]}>
-                          {dateVal}
-                        </Text>
-                        {Boolean(d.return_date) && (
-                          <Text style={styles.dateCardReturn}>Return: {d.return_date}</Text>
-                        )}
-                      </View>
-                    </View>
-
-                    <View style={styles.dateCardRight}>
-                      {hasSeats ? (
-                        <View style={[
-                          styles.seatStatusBadge,
-                          isSoldOut ? styles.seatBadgeSoldOut : isFewSeats ? styles.seatBadgeFew : styles.seatBadgeAvailable,
-                        ]}>
-                          <Text style={[
-                            styles.seatStatusText,
-                            isSoldOut ? styles.seatTextSoldOut : isFewSeats ? styles.seatTextFew : styles.seatTextAvailable,
-                          ]}>
-                            {isSoldOut ? 'Sold Out' : isFewSeats ? `${d.available_seats} Left` : `${d.available_seats} Seats`}
-                          </Text>
-                        </View>
-                      ) : (
-                        <View style={styles.checkSeatsBadge}>
-                          <Text style={styles.checkSeatsText}>Check Seats →</Text>
-                        </View>
-                      )}
-                    </View>
-                  </Pressable>
-                );
-              })}
             </View>
           </View>
         )}
@@ -824,17 +955,19 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                     style={styles.itineraryCardHeader}
                   >
                     <View style={styles.dayBadge}>
-                      <Text style={styles.dayBadgeText}>DAY {idx + 1}</Text>
+                      <Text style={styles.dayBadgeText}>DAY {dayItem.day || idx + 1}</Text>
                     </View>
                     <Text style={styles.itineraryDayTitle} numberOfLines={1}>
-                      {dayItem.title || 'Day ' + dayItem.day}
+                      {dayItem.title || `Day ${dayItem.day || idx + 1}`}
                     </Text>
                     <Text style={styles.expandChevron}>{isExpanded ? '▲' : '▼'}</Text>
                   </Pressable>
 
                   {isExpanded && (
                     <View style={styles.itineraryCardBody}>
-                      <Text style={styles.itineraryDesc}>{dayItem.description}</Text>
+                      <Text style={styles.itineraryDesc}>
+                        {dayItem.description || 'Details for this day will be shared soon.'}
+                      </Text>
                     </View>
                   )}
                 </View>
@@ -848,20 +981,20 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
           <Text style={styles.sectionTitle}>What's Included & Excluded</Text>
 
           <Text style={styles.subSectionTitle}>✅ Inclusions</Text>
-          {activeSeason.inclusions?.map((inc, i) => (
+          {activeSeason.inclusions?.length ? activeSeason.inclusions.map((inc, i) => (
             <View key={i} style={styles.checkItem}>
               <Text style={styles.greenCheck}>✓</Text>
               <Text style={styles.includeText}>{inc}</Text>
             </View>
-          ))}
+          )) : <Text style={styles.emptyListText}>No inclusion details found yet.</Text>}
 
           <Text style={[styles.subSectionTitle, styles.exclusionsTitle]}>❌ Exclusions</Text>
-          {activeSeason.exclusions?.map((exc, i) => (
+          {activeSeason.exclusions?.length ? activeSeason.exclusions.map((exc, i) => (
             <View key={i} style={styles.checkItem}>
               <Text style={styles.redCross}>✕</Text>
               <Text style={styles.excludeText}>{exc}</Text>
             </View>
-          ))}
+          )) : <Text style={styles.emptyListText}>No exclusion details found yet.</Text>}
         </View>
 
         <View style={styles.sectionCard}>
@@ -901,6 +1034,64 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
             <Text style={styles.rulesMessage}>No additional rules or regulations are available for this package.</Text>
           )}
         </View>
+
+        {activeSeason.faqs?.length > 0 ? (
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
+            <View style={styles.faqList}>
+              {activeSeason.faqs.map((faq, index) => {
+                const faqKey = faq.id || String(index);
+                const isExpanded = Boolean(expandedFaqs[faqKey]);
+                return (
+                  <View key={faqKey} style={styles.faqItem}>
+                    <Pressable
+                      onPress={() => setExpandedFaqs(previous => ({
+                        ...previous,
+                        [faqKey]: !previous[faqKey],
+                      }))}
+                      style={styles.faqQuestion}
+                      accessibilityRole="button"
+                      accessibilityState={{expanded: isExpanded}}
+                    >
+                      <Text style={styles.faqQuestionText}>{faq.question}</Text>
+                      <Ionicons
+                        name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                        size={18}
+                        color={COLORS.textMuted}
+                      />
+                    </Pressable>
+                    {isExpanded ? <Text style={styles.faqAnswer}>{faq.answer}</Text> : null}
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
+        {activeSeason.travel_memories?.length > 0 ? (
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Travel Memories - Our Guests, Our Pride</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.memoriesRow}>
+              {activeSeason.travel_memories.map((memory, index) => memory.url ? (
+                <Pressable
+                  key={memory.id || index}
+                  style={styles.memoryCard}
+                  onPress={() => openImagePreview(memory.url || '', memory.alt || tour.title)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Preview guest travel memory${memory.caption ? `: ${memory.caption}` : ''}`}
+                >
+                  <Image
+                    source={{uri: memory.url}}
+                    style={styles.memoryImage}
+                    resizeMode="cover"
+                    accessibilityLabel={memory.alt || tour.title}
+                  />
+                  {memory.caption ? <Text style={styles.memoryCaption}>{memory.caption}</Text> : null}
+                </Pressable>
+              ) : null)}
+            </ScrollView>
+          </View>
+        ) : null}
 
         {/* Reviews Section */}
         <View style={styles.sectionCard}>
@@ -1427,6 +1618,7 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
   },
   badgeRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
     marginBottom: 6,
@@ -1437,6 +1629,17 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     borderRadius: 6,
   },
   badgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  featuredBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  featuredBadgeText: {
+    color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '800',
   },
@@ -1486,16 +1689,78 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
+  pricingNote: {
+    marginHorizontal: 16,
+    marginTop: 8,
+    color: COLORS.textMuted,
+    fontSize: 11,
+    lineHeight: 17,
+  },
+  heroListPrice: {
+    marginTop: 2,
+    color: COLORS.textMuted,
+    fontSize: 12,
+    textDecorationLine: 'line-through',
+  },
+  brochureButton: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 10,
+    backgroundColor: COLORS.card,
+  },
+  brochureButtonText: {
+    color: COLORS.primary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
   priceSection: {
     marginHorizontal: 16,
     marginTop: 12,
     marginBottom: 8,
+  },
+  tripPlanHeading: {
+    marginBottom: 12,
+    color: COLORS.primary,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
   priceTableCaption: {
     marginBottom: 12,
     fontSize: 14,
     fontWeight: '800',
     color: COLORS.text,
+  },
+  departuresInPricing: {
+    marginTop: 8,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  departuresTitle: {
+    marginBottom: 4,
+    color: COLORS.text,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  showDatesButton: {
+    alignSelf: 'flex-start',
+    marginTop: 10,
+    paddingVertical: 4,
+  },
+  showDatesText: {
+    color: COLORS.primary,
+    fontSize: 12,
+    fontWeight: '800',
   },
   priceCards: {
     flexDirection: 'row',
@@ -1584,6 +1849,48 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 8,
     paddingVertical: 14,
+  },
+  quickFactsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  quickFactItem: {
+    width: '48%',
+    minHeight: 72,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    backgroundColor: COLORS.card,
+  },
+  quickFactIcon: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: COLORS.primarySubtle,
+  },
+  quickFactContent: {
+    flex: 1,
+    minWidth: 0,
+  },
+  quickFactLabel: {
+    color: COLORS.textMuted,
+    fontSize: 9,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  quickFactValue: {
+    marginTop: 3,
+    color: COLORS.text,
+    fontSize: 11,
+    fontWeight: '700',
   },
   sectionTitle: {
     fontSize: 17,
@@ -1693,15 +2000,26 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     gap: 8,
     marginTop: 4,
   },
+  overviewHighlights: {
+    marginTop: 20,
+  },
+  highlightsEyebrow: {
+    color: COLORS.primary,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.3,
+  },
+  highlightsHeading: {
+    marginTop: 3,
+    color: COLORS.text,
+    fontSize: 16,
+    fontWeight: '800',
+  },
   highlightItem: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 12,
-    padding: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    paddingVertical: 8,
   },
   highlightImage: {
     width: 64,
@@ -1723,6 +2041,62 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     fontSize: 13,
     color: COLORS.textSecondary,
     lineHeight: 18,
+  },
+  faqList: {
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    backgroundColor: COLORS.card,
+  },
+  faqItem: {
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  faqQuestion: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingVertical: 10,
+  },
+  faqQuestionText: {
+    flex: 1,
+    color: COLORS.text,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  faqAnswer: {
+    paddingBottom: 12,
+    color: COLORS.textSecondary,
+    fontSize: 12,
+    lineHeight: 19,
+  },
+  memoriesRow: {
+    gap: 12,
+    paddingTop: 4,
+  },
+  memoryCard: {
+    width: 220,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    backgroundColor: COLORS.card,
+  },
+  memoryImage: {
+    width: '100%',
+    height: 150,
+    backgroundColor: COLORS.surface,
+  },
+  memoryCaption: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: COLORS.text,
+    fontSize: 12,
+    fontWeight: '600',
   },
   datesGrid: {
     flexDirection: 'row',
@@ -1870,6 +2244,11 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     flex: 1,
     fontSize: 13,
     color: COLORS.textSecondary,
+  },
+  emptyListText: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+    lineHeight: 18,
   },
   excludeText: {
     flex: 1,

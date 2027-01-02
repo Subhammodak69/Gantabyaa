@@ -1,6 +1,7 @@
 export interface RouteStop {
   id: string;
   place: string;
+  nights?: number;
 }
 
 export interface Highlight {
@@ -8,6 +9,16 @@ export interface Highlight {
   title: string;
   description: string;
   image: string;
+}
+
+export interface TourFaq {
+  id?: string;
+  question: string;
+  answer: string;
+}
+
+export interface TravelMemory extends GalleryPhoto {
+  caption?: string;
 }
 
 export interface PersonPricing {
@@ -81,6 +92,9 @@ export interface SeasonVariant {
   itinerary: ItineraryDay[];
   inclusions: string[];
   exclusions: string[];
+  brochure_url?: string;
+  faqs: TourFaq[];
+  travel_memories: TravelMemory[];
 }
 
 export interface Review {
@@ -129,8 +143,10 @@ export interface TourPackageDetail {
   slug: string;
   title: string;
   destination: string;
+  destination_id?: string;
   type: 'DOMESTIC' | 'INTERNATIONAL';
   description: string;
+  badge?: string;
   is_featured: boolean;
   is_active: boolean;
   created_at: string;

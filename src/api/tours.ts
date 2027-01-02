@@ -88,7 +88,8 @@ function formatVariant(v: any, i = 0): SeasonVariant {
   const durationNights = durationValue([v.duration_nights, v.duration_night, v.travel_duration_night], durationSource, 'N')
     || routeNights
     || Math.max(itinerary.length - 1, 0);
-  const personPricing: PersonPricing[] = listValue(v.person_pricing)
+  const personPricingByKey = new Map<string, PersonPricing>();
+  listValue(v.person_pricing)
     .map((row: any) => ({
       persons: Number(row?.persons) || 1,
       occupancy_type: textValue(row?.occupancy_type) || 'Double/Twin/Triple sharing',
@@ -97,10 +98,15 @@ function formatVariant(v: any, i = 0): SeasonVariant {
       list_price_usd: Number(row?.list_price_usd) || 0,
       selling_price_usd: Number(row?.selling_price_usd) || 0,
     }))
-    .filter(row => row.list_price > 0 || row.selling_price > 0 || row.list_price_usd > 0 || row.selling_price_usd > 0);
+    .filter(row => row.list_price > 0 || row.selling_price > 0 || row.list_price_usd > 0 || row.selling_price_usd > 0)
+    .forEach(row => personPricingByKey.set(`${row.persons}-${row.occupancy_type}`, row));
+  const personPricing = [...personPricingByKey.values()]
+    .sort((left, right) => left.persons - right.persons);
   const resolvedPrice = Number(price || 0);
   const resolvedListPrice = Number(v.list_price ?? 0) || 0;
   const resolvedSellingPrice = Number(v.selling_price ?? resolvedPrice) || 0;
+  const hasSeatInfo = v.available_seats != null || v.seats != null;
+  const availableSeats = Number(v.available_seats ?? v.seats ?? 0);
   if (personPricing.length === 0 && resolvedSellingPrice > 0) {
     personPricing.push({
       persons: 1,
@@ -118,15 +124,17 @@ function formatVariant(v: any, i = 0): SeasonVariant {
     variant_code: variantSlug,
     name: textValue(v.name || v.season_name),
     badge: textValue(v.badge),
-    season_type: '',
-    season_name: v.season_name || '',
+    season_type: textValue(v.season_type),
+    season_name: textValue(v.season_name),
     cover_image: v.banner?.image || v.cover_image || '',
     image_alt: v.banner?.image_alt || v.image_alt || '',
-    banner_video: v.banner?.video || '',
+    banner_video: v.banner?.video || v.banner_video || '',
     video_alt: v.banner?.video_alt || v.video_alt || '',
     valid_from: v.valid_from || '',
     valid_to: v.valid_to || '',
-    duration: textValue(durationSource) || `${durationNights}N | ${durationDays}D`,
+    duration: textValue(durationSource) || (
+      durationDays || durationNights ? `${durationNights}N | ${durationDays}D` : ''
+    ),
     duration_days: durationDays,
     duration_nights: durationNights,
     price: resolvedSellingPrice,
@@ -135,10 +143,12 @@ function formatVariant(v: any, i = 0): SeasonVariant {
     list_price: resolvedListPrice,
     selling_price: resolvedSellingPrice,
     person_pricing: personPricing,
-    currency: 'INR',
+    currency: textValue(v.currency) || 'INR',
     starting_price: Number(price || 0),
-    seats: Number(v.available_seats ?? v.seats ?? 0),
-    availability: v.availability || (Number(v.available_seats ?? 0) > 0 ? 'AVAILABLE' : 'SOLD_OUT'),
+    seats: availableSeats,
+    availability: v.availability || (
+      hasSeatInfo ? (availableSeats > 0 ? 'AVAILABLE' : 'SOLD_OUT') : 'AVAILABLE'
+    ),
     is_active: true,
     is_default: i === 0,
     route: route.map((x: any) => ({
@@ -146,12 +156,19 @@ function formatVariant(v: any, i = 0): SeasonVariant {
       place: textValue(x.city) || textValue(x.place),
       nights: Number(x.nights || 0),
     })),
-    highlights: listValue(v.highlights).map((highlight: any, index: number) => ({
-      id: String(highlight?.id || index),
-      title: textValue(highlight?.title || highlight?.text || highlight),
-      description: textValue(highlight?.description || highlight?.subtitle),
-      image: imageValue(highlight?.image || highlight?.photos?.[0] || highlight?.images?.[0]),
-    })),
+    highlights: listValue(v.highlights).map((highlight: any, index: number) => {
+      const photos = [
+        ...(Array.isArray(highlight?.photos) ? highlight.photos : []),
+        ...(Array.isArray(highlight?.images) ? highlight.images : []),
+        ...(Array.isArray(highlight?.pictures) ? highlight.pictures : []),
+      ];
+      return {
+        id: String(highlight?.id || index),
+        title: textValue(highlight?.title || highlight?.text || highlight),
+        description: textValue(highlight?.description || highlight?.subtitle),
+        image: imageValue(highlight?.image || photos[0]),
+      };
+    }),
     dates: listValue(v.departure_dates || v.dates).map((x: any) => ({
       id: String(x.id || ''),
       date: x.departure_date || x.date || '',
@@ -160,7 +177,7 @@ function formatVariant(v: any, i = 0): SeasonVariant {
       total_seats: x.total_seats != null ? Number(x.total_seats) : undefined,
       available_seats: x.available_seats != null ? Number(x.available_seats) : undefined,
     })),
-    gallery: listValue(v.gallery).map((x: any) => ({
+    gallery: listValue(v.gallery).filter((x: any) => Boolean(x?.url)).map((x: any) => ({
       id: String(x.id || ''),
       photoId: x.url || '',
       url: x.url,
@@ -176,6 +193,24 @@ function formatVariant(v: any, i = 0): SeasonVariant {
     })),
     inclusions: listValue(v.inclusions).map(textValue).filter(Boolean),
     exclusions: listValue(v.exclusions).map(textValue).filter(Boolean),
+    brochure_url: v.brochure_url || '',
+    faqs: listValue(v.faqs)
+      .filter((faq: any) => faq?.question && faq?.answer)
+      .map((faq: any) => ({
+        id: faq.id ? String(faq.id) : undefined,
+        question: textValue(faq.question),
+        answer: textValue(faq.answer),
+      })),
+    travel_memories: listValue(v.travel_memories)
+      .filter((memory: any) => Boolean(memory?.url))
+      .map((memory: any) => ({
+        id: String(memory.id || ''),
+        photoId: memory.url,
+        url: memory.url,
+        alt: textValue(memory.alt),
+        caption: textValue(memory.caption),
+        type: memory.type,
+      })),
   };
 }
 
