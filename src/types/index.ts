@@ -124,6 +124,9 @@ export interface TourPackageSummary {
   created_at: string;
   updated_at: string;
   starting_price: number;
+  selling_price?: number;
+  list_price?: number;
+  currency?: string;
   duration_days: number;
   duration_nights: number;
   duration: string;

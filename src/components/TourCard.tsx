@@ -4,6 +4,18 @@ import Video from 'react-native-video';
 import { useColors } from '../theme/theme';
 import { TourPackageSummary } from '../types';
 
+const formatPrice = (value: unknown, currency = 'INR') => {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) return '';
+  const normalizedCurrency = currency.toUpperCase();
+  const currencyCode = /^[A-Z]{3}$/.test(normalizedCurrency) ? normalizedCurrency : 'INR';
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: currencyCode,
+    maximumFractionDigits: 0,
+  }).format(amount);
+};
+
 interface TourCardProps {
   tour: TourPackageSummary;
   onPress: () => void;
@@ -26,9 +38,12 @@ export const TourCard: React.FC<TourCardProps> = ({
   const [previewing, setPreviewing] = useState(false);
   const isDomestic = tour.type === 'DOMESTIC';
   const coverImage = tour.cover_image?.trim();
-  const priceFormatted = tour.starting_price
-    ? `₹${Number(tour.starting_price).toLocaleString('en-IN')}`
-    : 'Contact Us';
+  const sellingPrice = tour.selling_price ?? tour.starting_price;
+  const priceFormatted = formatPrice(sellingPrice, tour.currency) || 'Contact Us';
+  const listPriceFormatted = formatPrice(tour.list_price, tour.currency);
+  const showListPrice = Boolean(
+    listPriceFormatted && Number(tour.list_price) > Number(sellingPrice),
+  );
 
   if (layout === 'horizontal') {
     return (
@@ -105,6 +120,12 @@ export const TourCard: React.FC<TourCardProps> = ({
             <View>
               <Text style={styles.priceLabel}>Starting from</Text>
               <Text style={styles.priceValue}>{priceFormatted}</Text>
+              {showListPrice ? (
+                <View style={styles.listPriceRow}>
+                  <Text style={styles.listPriceLabel}>List price:</Text>
+                  <Text style={styles.listPriceValue}>{listPriceFormatted}</Text>
+                </View>
+              ) : null}
             </View>
             <Text style={styles.viewLink}>View  →</Text>
           </View>
@@ -209,8 +230,14 @@ export const TourCard: React.FC<TourCardProps> = ({
             <Text style={styles.startingLabel}>Starting from</Text>
             <Text style={styles.priceMain}>
               {priceFormatted}
-              <Text style={styles.pricePerPerson}> /person</Text>
+              {sellingPrice > 0 ? <Text style={styles.pricePerPerson}> /person</Text> : null}
             </Text>
+            {showListPrice ? (
+              <View style={styles.listPriceRow}>
+                <Text style={styles.listPriceLabel}>List price:</Text>
+                <Text style={styles.listPriceValue}>{listPriceFormatted}</Text>
+              </View>
+            ) : null}
           </View>
 
           <View style={styles.btnRow}>
@@ -420,6 +447,23 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     fontSize: 11,
     fontWeight: '500',
     color: COLORS.textMuted,
+  },
+  listPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 4,
+    marginTop: 2,
+  },
+  listPriceLabel: {
+    color: COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  listPriceValue: {
+    color: COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    textDecorationLine: 'line-through',
   },
   btnRow: {
     flexDirection: 'row',

@@ -217,6 +217,16 @@ function formatVariant(v: any, i = 0): SeasonVariant {
 function formatSummary(x: any): TourPackageSummary {
   const packageSlug = x.slug || x.tour_slug || x.package_slug || '';
   const defaultVariant = x.default_variant || {};
+  const sellingPrice = Number(
+    x.selling_price
+      ?? x.starting_price
+      ?? x.price
+      ?? defaultVariant.selling_price
+      ?? defaultVariant.starting_price
+      ?? defaultVariant.price
+      ?? 0,
+  );
+  const listPrice = Number(x.list_price ?? defaultVariant.list_price ?? 0);
   const durationSource = x.duration || defaultVariant.duration;
   const packageRoute = listValue(x.route || defaultVariant.route);
   const packageItinerary = listValue(x.itinerary || defaultVariant.itinerary);
@@ -239,7 +249,10 @@ function formatSummary(x: any): TourPackageSummary {
     destination: textValue(x.destination_name) || textValue(x.destination),
     description: textValue(x.description),
     variant_count: Number(x.variant_count || 0),
-    starting_price: Number(x.selling_price ?? x.starting_price ?? x.price ?? 0),
+    starting_price: sellingPrice,
+    selling_price: sellingPrice,
+    list_price: listPrice,
+    currency: textValue(x.currency || defaultVariant.currency) || 'INR',
     duration_days: durationDays,
     duration_nights: durationNights,
     duration: textValue(durationSource) || `${durationNights}N | ${durationDays}D`,
