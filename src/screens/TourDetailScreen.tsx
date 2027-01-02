@@ -559,36 +559,34 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
         </View>
 
         {occupancyPricing.some(item => item.row) ? (
-          <View style={styles.sectionCard}>
-            <Text style={styles.priceTableSectionTitle}>PACKAGE COST</Text>
+          <View style={styles.priceSection}>
             <Text style={styles.priceTableCaption}>
-              {costingPeriodLabel ? `COSTING FOR ${costingPeriodLabel.toUpperCase()}:` : 'COSTING'}
+              {costingPeriodLabel ? `Costing for ${costingPeriodLabel}` : 'Costing'}
             </Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.priceTable}>
-                {occupancyPricing.map(({category, row}) => {
-                  const sellingPrice = formatMixedPrice(row, 'selling_price');
-                  const listPrice = formatMixedPrice(row, 'list_price');
-                  const discounted = Boolean(
-                    row &&
-                    (row.list_price > row.selling_price || row.list_price_usd > row.selling_price_usd),
-                  );
-                  return (
-                    <View key={category} style={styles.priceTableColumn}>
-                      <View style={styles.priceTableHeaderCell}>
-                        <Text style={styles.priceTableHeaderText}>{category.toUpperCase()}</Text>
-                      </View>
-                      <View style={styles.priceTableValueCell}>
-                        {listPrice && discounted ? (
-                          <Text style={styles.priceTableListPrice}>{listPrice}</Text>
-                        ) : null}
-                        <Text style={styles.priceTableValueText}>{sellingPrice || 'Price on request'}</Text>
-                      </View>
+            <View style={styles.priceCards}>
+              {occupancyPricing.map(({category, row}) => {
+                const sellingPrice = formatMixedPrice(row, 'selling_price');
+                const listPrice = formatMixedPrice(row, 'list_price');
+                const discounted = Boolean(
+                  row &&
+                  (row.list_price > row.selling_price || row.list_price_usd > row.selling_price_usd),
+                );
+                return (
+                  <View key={category} style={styles.priceCard}>
+                    <View style={styles.priceCardIcon}>
+                      <Ionicons name="pricetag-outline" size={17} color={COLORS.primary} />
                     </View>
-                  );
-                })}
-              </View>
-            </ScrollView>
+                    <View style={styles.priceCardContent}>
+                      <Text style={styles.priceCardCategory}>{category}</Text>
+                      {listPrice && discounted ? (
+                        <Text style={styles.priceCardListPrice}>{listPrice}</Text>
+                      ) : null}
+                      <Text style={styles.priceCardValue}>{sellingPrice || 'Price on request'}</Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
           </View>
         ) : null}
 
@@ -1051,22 +1049,15 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
                 </Pressable>
               </View>
             ) : (
-              <ScrollView
-                horizontal
-                nestedScrollEnabled
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingRight: 16 }}
-              >
+              <View>
                 {recommendedTours.map(recommendedTour => (
-                  <View key={recommendedTour.id || recommendedTour.slug} style={{ width: 310, marginRight: 12 }}>
-                    <TourCard
-                      tour={recommendedTour}
-                      layout="horizontal"
-                      onPress={() => onSelectTour(recommendedTour)}
-                    />
-                  </View>
+                  <TourCard
+                    key={recommendedTour.id || recommendedTour.slug}
+                    tour={recommendedTour}
+                    onPress={() => onSelectTour(recommendedTour)}
+                  />
                 ))}
-              </ScrollView>
+              </View>
             )}
           </View>
         )}
@@ -1495,66 +1486,65 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
-  priceTableSectionTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: COLORS.textSecondary,
-    letterSpacing: 0.6,
+  priceSection: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    marginBottom: 8,
   },
   priceTableCaption: {
-    marginTop: 12,
-    marginBottom: 14,
+    marginBottom: 12,
     fontSize: 14,
     fontWeight: '800',
     color: COLORS.text,
   },
-  priceTable: {
+  priceCards: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  priceCard: {
+    width: '48%',
+    minHeight: 82,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 10,
+    padding: 11,
     borderWidth: 1,
-    borderColor: COLORS.borderDark,
-    borderRadius: 8,
-    overflow: 'hidden',
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    backgroundColor: COLORS.card,
   },
-  priceTableColumn: {
-    width: 170,
-    borderRightWidth: 1,
-    borderRightColor: COLORS.borderDark,
-  },
-  priceTableHeaderCell: {
-    minHeight: 58,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
+  priceCardIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderDark,
+    backgroundColor: COLORS.primarySubtle,
   },
-  priceTableHeaderText: {
+  priceCardContent: {
+    flex: 1,
+    minWidth: 0,
+    marginLeft: 9,
+  },
+  priceCardCategory: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.text,
-    textAlign: 'center',
-    lineHeight: 15,
+    color: COLORS.textSecondary,
+    lineHeight: 14,
+    textTransform: 'uppercase',
   },
-  priceTableValueCell: {
-    minHeight: 42,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  priceTableListPrice: {
-    marginBottom: 3,
+  priceCardListPrice: {
+    marginTop: 3,
     fontSize: 10,
     color: COLORS.textMuted,
     textDecorationLine: 'line-through',
-    textAlign: 'center',
   },
-  priceTableValueText: {
-    fontSize: 11,
+  priceCardValue: {
+    marginTop: 3,
+    fontSize: 12,
     fontWeight: '800',
     color: COLORS.text,
-    textAlign: 'center',
   },
   priceBarLabel: {
     fontSize: 10,
