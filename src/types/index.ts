@@ -5,7 +5,9 @@ export interface RouteStop {
 
 export interface Highlight {
   id: string;
-  text: string;
+  title: string;
+  description: string;
+  image: string;
 }
 
 export interface DepartureDate {

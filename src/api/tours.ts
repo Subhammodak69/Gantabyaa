@@ -37,6 +37,12 @@ function textValue(value: any): string {
     : '';
 }
 
+function imageValue(value: any): string {
+  if (typeof value === 'string') return value;
+  if (!value || typeof value !== 'object') return '';
+  return String(value.url || value.src || value.image || value.image_url || value.imageUrl || '');
+}
+
 function listValue(value: any): any[] {
   if (Array.isArray(value)) return value;
   return Array.isArray(value?.items) ? value.items : [];
@@ -113,7 +119,9 @@ function formatVariant(v: any, i = 0): SeasonVariant {
     })),
     highlights: listValue(v.highlights).map((highlight: any, index: number) => ({
       id: String(highlight?.id || index),
-      text: textValue(highlight?.text ?? highlight),
+      title: textValue(highlight?.title || highlight?.text || highlight),
+      description: textValue(highlight?.description || highlight?.subtitle),
+      image: imageValue(highlight?.image || highlight?.photos?.[0] || highlight?.images?.[0]),
     })),
     dates: listValue(v.departure_dates || v.dates).map((x: any) => ({
       id: String(x.id || ''),

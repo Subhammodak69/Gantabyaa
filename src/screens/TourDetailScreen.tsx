@@ -582,8 +582,20 @@ export const TourDetailScreen: React.FC<TourDetailScreenProps> = ({
             <View style={styles.highlightsGrid}>
               {activeSeason.highlights.map((h, i) => (
                 <View key={h.id || i} style={styles.highlightItem}>
-                  <Text style={styles.highlightStar}>✦</Text>
-                  <Text style={styles.highlightText}>{h.text}</Text>
+                  {h.image ? (
+                    <Image
+                      source={{ uri: h.image }}
+                      style={styles.highlightImage}
+                      resizeMode="cover"
+                      accessibilityLabel={h.title}
+                    />
+                  ) : null}
+                  <View style={styles.highlightContent}>
+                    <Text style={styles.highlightTitle}>{h.title}</Text>
+                    {h.description ? (
+                      <Text style={styles.highlightText}>{h.description}</Text>
+                    ) : null}
+                  </View>
                 </View>
               ))}
             </View>
@@ -1549,13 +1561,28 @@ const makeStyles = (COLORS: ReturnType<typeof useColors>) => StyleSheet.create({
   },
   highlightItem: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
+    alignItems: 'center',
+    gap: 12,
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.card,
   },
-  highlightStar: {
-    color: COLORS.gold,
+  highlightImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 10,
+    backgroundColor: COLORS.surface,
+  },
+  highlightContent: {
+    flex: 1,
+    gap: 4,
+  },
+  highlightTitle: {
     fontSize: 14,
-    marginTop: 2,
+    fontWeight: '700',
+    color: COLORS.text,
   },
   highlightText: {
     flex: 1,
